@@ -1,0 +1,4 @@
+# 실행기 줄바꿈 고정: run.sh 는 macOS/Linux 에서 LF 여야 하고, .bat/.ps1 은 Windows 에서 CRLF 가 안전함
+*.sh  text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
