@@ -1,0 +1,26 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Secrets — API 키가 들어있으므로 절대 커밋 금지
+.env
+
+# OS / editor
+.DS_Store
+__MACOSX/
+.vscode/
+.idea/
+
+# Local outputs
+outputs/
+*.log
+
+# Local launch config (machine-specific paths)
+.claude/

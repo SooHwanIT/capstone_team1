@@ -1,0 +1,426 @@
+<title>1조 상담 에이전트 개선 기록</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* 레이아웃: 위에서 아래로 읽는 발표용 스크롤 — 요약 → 추이 차트 → 전환점 → 사례 → 통계 → 실패 → 한계 */
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --ink: #18212d; --muted: #5b6676; --line: #dde2ea;
+  --accent: #2c63d8; --llm: #7354e8; --code: #0f9a8a; --warn: #c97516; --bad: #c8423f; --good: #1f8a4c;
+  --accent-soft: rgba(44,99,216,.10); --llm-soft: rgba(115,84,232,.12); --code-soft: rgba(15,154,138,.12);
+  --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Consolas", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10151d; --surface: #171e29; --ink: #e6ebf2; --muted: #98a3b3; --line: #2a3442;
+  --accent: #6f9bff; --llm: #a491ff; --code: #3ccbb8; --warn: #f0a24a; --bad: #f07a76; --good: #5fcf8e;
+  --accent-soft: rgba(111,155,255,.14); --llm-soft: rgba(164,145,255,.16); --code-soft: rgba(60,203,184,.14); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #10151d; --surface: #171e29; --ink: #e6ebf2; --muted: #98a3b3; --line: #2a3442;
+  --accent: #6f9bff; --llm: #a491ff; --code: #3ccbb8; --warn: #f0a24a; --bad: #f07a76; --good: #5fcf8e;
+  --accent-soft: rgba(111,155,255,.14); --llm-soft: rgba(164,145,255,.16); --code-soft: rgba(60,203,184,.14); color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.65; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 40px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 56px; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.3; margin: 0 }
+h1 { font-size: clamp(28px, 4.2vw, 42px); font-weight: 700; letter-spacing: -0.01em }
+h2 { font-size: 24px; font-weight: 700 }
+h3 { font-size: 17px; font-weight: 700 }
+p { margin: 0; max-width: 68ch }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.lead { font-size: 17px; color: var(--muted) }
+section { display: grid; gap: 18px; min-width: 0 }
+.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 4px }
+.kpi .label { font-size: 13px; color: var(--muted) }
+.kpi .value { font-family: var(--f-mono); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums }
+.kpi .from { font-size: 12px; color: var(--muted); font-family: var(--f-mono) }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 12px; min-width: 0 }
+.chart-box { position: relative; height: 320px; min-width: 0 }
+.chart-box.short { height: 260px }
+.legend-note { font-size: 13px; color: var(--muted) }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px }
+.turns { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px }
+.turn { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 8px; align-content: start }
+.turn .tag { font-family: var(--f-mono); font-size: 13px; color: var(--accent); font-weight: 600 }
+.turn .delta { font-family: var(--f-mono); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums }
+.turn .delta.down { color: var(--good) }
+.turn .delta.up { color: var(--accent) }
+.turn dl { margin: 0; display: grid; gap: 4px; font-size: 14px }
+.turn dt { font-size: 12px; color: var(--muted) }
+.turn dd { margin: 0 }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface) }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; min-width: 760px }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top }
+th { font-size: 12px; color: var(--muted); font-weight: 500; position: sticky; top: 0; background: var(--surface) }
+td.n, th.n { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap }
+tr.key td { background: var(--accent-soft) }
+tr.rej td { color: var(--muted) }
+.pill { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap }
+.pill.adopt { color: var(--good); border-color: var(--good) }
+.pill.rej { color: var(--bad); border-color: var(--bad) }
+.pill.base { color: var(--muted) }
+.pill.wait { color: var(--warn); border-color: var(--warn) }
+.pill.final { color: var(--surface); background: var(--accent); border-color: var(--accent) }
+.cases { display: grid; gap: 14px }
+.case { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; min-width: 0 }
+.case header { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline }
+.case .q { font-weight: 700 }
+.case .ver { font-family: var(--f-mono); font-size: 13px; color: var(--accent); font-weight: 600 }
+.ba { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px }
+.ba > div { border-radius: 8px; padding: 10px 12px; font-size: 14px; min-width: 0 }
+.ba .before { background: color-mix(in srgb, var(--bad) 8%, transparent); border-left: 3px solid var(--bad) }
+.ba .after { background: color-mix(in srgb, var(--good) 8%, transparent); border-left: 3px solid var(--good) }
+.ba .h { font-size: 12px; color: var(--muted); display: block; margin-bottom: 2px }
+.why { font-size: 14px; color: var(--muted) }
+.why b { color: var(--ink); font-weight: 500 }
+pre { margin: 0; white-space: pre-wrap; font-family: var(--f-mono); font-size: 13px; background: var(--code-soft); border-radius: 8px; padding: 12px; overflow-x: auto }
+.fate { display: flex; height: 34px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line) }
+.fate span { display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-family: var(--f-mono); color: #fff; white-space: nowrap; overflow: hidden }
+.note { border-left: 3px solid var(--warn); padding: 10px 14px; background: color-mix(in srgb, var(--warn) 7%, transparent); border-radius: 0 8px 8px 0; font-size: 14px }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px }
+.foot { font-size: 12.5px; color: var(--muted) }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
+</style>
+
+<div class="wrap">
+
+<header style="display:grid;gap:14px">
+  <span class="eyebrow">캡스톤 1조 · qwen2.5-14b-instruct · 공개 평가셋 30문항 · 실행 41회</span>
+  <h1>LLM 에게 맡길 일을 줄였더니,<br>정답률은 0~10% 에서 86% 로, 의미 기준 30/30 이 됐다</h1>
+  <p class="lead">이커머스 상담 에이전트를 v0 부터 v24 까지 한 번에 한 가지씩 바꾸며 매번 같은 30문항으로 측정했다. 의도 분류와 문장 쓰기만 LLM 이 하고, 대상 확정·조회·정책 판단·에스컬레이션·검색·검증·보안은 코드가 맡는다.</p>
+</header>
+
+<section aria-label="핵심 지표">
+  <div class="kpis">
+    <div class="kpi"><span class="label">정답률 (문자열 채점)</span><span class="value">86%</span><span class="from">v0 10% · v1 0% → v23 3회 평균 (최종 v24 83%)</span></div>
+    <div class="kpi"><span class="label">의미 정답률</span><span class="value">100%</span><span class="from">최종 v24 30/30 · 값은 문자열, 서술은 의미</span></div>
+    <div class="kpi"><span class="label">평균 지연</span><span class="value">5.1s</span><span class="from">v11 11.2s → v23 (최종 v24 6.6s)</span></div>
+    <div class="kpi"><span class="label">정답 1개당 시간</span><span class="value">5.9s</span><span class="from">v0 46.6s → v23 (1/8)</span></div>
+    <div class="kpi"><span class="label">보안·예외셋</span><span class="value">19/19</span><span class="from">v8 12/19 → v9 이후</span></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">1 · 전체 흐름</span>
+  <h2>정답률은 두 번 크게 뛰었고, 비용은 두 번 크게 줄었다</h2>
+  <div class="panel">
+    <h3>버전별 정답률</h3>
+    <div class="chart-box"><canvas id="accChart" aria-label="버전별 정답률 차트"></canvas></div>
+    <p class="legend-note">빈 점은 측정 후 기각한 버전(v15·v20). 의미 정답률은 판정을 돌린 대표 버전에만 있다. 1차정답률은 코드 보정 전 LLM 답변 기준(v12부터 기록).</p>
+  </div>
+  <div class="panel">
+    <h3>버전별 평균 지연과 토큰</h3>
+    <div class="chart-box"><canvas id="costChart" aria-label="버전별 지연과 토큰 차트"></canvas></div>
+    <p class="legend-note">v11 에서 규칙 값을 넣느라 재작성이 늘어 11.2s 까지 올랐다가, v12 에서 재작성을 템플릿 보정으로 바꾸며 6.5s 로 떨어졌다. v21 은 단순 조회의 답변 LLM 을 없앴다. v22 지연은 측정 중 다른 실험이 같은 서버를 써 다소 부풀었다.</p>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">2 · 유의미한 전환점</span>
+  <h2>노이즈를 넘은 변화만 골랐다</h2>
+  <p>같은 버전을 반복 실행해 흔들림을 쟀다 — v8 4회 정답 10·10·10·10, v14 3회 22·23·22. 그래서 <b>정답 ±2문항 · 평균지연 ±1.5s · 토큰 ±15%</b> 를 넘는 변화만 효과로 본다.</p>
+  <div class="turns">
+    <article class="turn">
+      <span class="tag">v4 · Workflow 전환</span>
+      <span class="delta up">+10문항</span>
+      <dl><dt>무엇을</dt><dd>도구 선택을 LLM 에서 코드로</dd>
+      <dt>왜 좋아졌나</dt><dd>LLM 이 조회를 건너뛰거나 주문번호를 추측하던 실패(연동 실패 29건)가 6건으로</dd>
+      <dt>단점</dt><dd>의도별 처리를 직접 써야 하고 처음 보는 유형에 약하다</dd></dl>
+    </article>
+    <article class="turn">
+      <span class="tag">v11 · 비즈니스 규칙 결정론화</span>
+      <span class="delta up">+8문항</span>
+      <dl><dt>무엇을</dt><dd>취소·반품·교환 판단과 기한·비용 계산을 코드로</dd>
+      <dt>왜 좋아졌나</dt><dd>상품별 조건 우선(REF-018), 날짜·요일 계산을 LLM 이 틀렸다. 과거 기록으로 역검증(배송비 200/200)</dd>
+      <dt>단점</dt><dd>정책 문서와 코드의 이중 관리. 당시 재작성 증가로 지연 +2.4s</dd></dl>
+    </article>
+    <article class="turn">
+      <span class="tag">v12 · 사실 가드</span>
+      <span class="delta down">−4.7s · −34% 토큰</span>
+      <dl><dt>무엇을</dt><dd>누락 사실을 LLM 재작성 대신 템플릿으로 덧붙임</dd>
+      <dt>왜 좋아졌나</dt><dd>지연은 답변 생성(디코드)이 지배한다. 재작성 = 답변을 한 번 더 생성. 검증 단계 4,315ms → 50ms, 정답도 +2</dd>
+      <dt>단점</dt><dd>덧붙인 문장이 덜 자연스럽다 → 보정률을 공개 지표로</dd></dl>
+    </article>
+    <article class="turn">
+      <span class="tag">v21 · 단순 조회 템플릿 답변</span>
+      <span class="delta down">−2.2s · −20% 토큰</span>
+      <dl><dt>무엇을</dt><dd>사실만으로 답이 정해지면 답변 LLM 을 부르지 않음</dd>
+      <dt>왜 좋아졌나</dt><dd>적용된 8문항이 모두 정답, 지연 7.0s → 1.3s</dd>
+      <dt>단점</dt><dd>분류 LLM 은 남아 1초 미만은 1문항, 문장이 정형적</dd></dl>
+    </article>
+  </div>
+  <div class="panel">
+    <h3>최종 선택 — v23(속도) 과 v24(대화) 사이</h3>
+    <p>v21 부터 단순 조회는 템플릿으로 답했다. 특정 문항을 외운 것은 아니지만(평가셋에 없는 고객에게도 같은 규칙으로 동작), "배송 상태 · 택배사 · 예정일" 나열이라 고객 말에 대화로 응답하지 못한다. v24 는 템플릿을 사실 고정 초안으로만 쓰고 LLM 이 대화체로 다시 쓴다.</p>
+    <div class="table-wrap" style="border:0"><table style="min-width:0">
+      <thead><tr><th></th><th class="n">문자열</th><th class="n">의미</th><th class="n">1차</th><th class="n">보정률</th><th class="n">지연</th><th class="n">토큰</th></tr></thead>
+      <tbody>
+        <tr><td>v23 · 템플릿 그대로</td><td class="n">86%</td><td class="n">93%</td><td class="n">73%</td><td class="n">43%</td><td class="n">5.1s</td><td class="n">3,253</td></tr>
+        <tr class="key"><td>v24 · 템플릿을 초안으로 (최종)</td><td class="n">83%</td><td class="n">100%</td><td class="n">63%</td><td class="n">59%</td><td class="n">6.6s</td><td class="n">4,153</td></tr>
+      </tbody></table></div>
+    <p class="legend-note">상담 챗봇의 역할과 평가 중점(답변 품질)을 고려해 지연 +1.4s 를 치르고 v24 를 최종으로 했다. 남은 과제: LLM 이 다시 쓰며 사실을 빠뜨려 템플릿 대상 8문항 중 4개에 기계적 보정 줄이 붙는다.</p>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h3>v9 보안 가드</h3><p>보안·예외셋 12/19 → 19/19, 금지 위반 4 → 0. 막힌 요청은 LLM 을 쓰지 않아 평균 7.0s → 3.0s. 정상 발화 194개 오탐 0.</p></div>
+    <div class="panel"><h3>v14 스마트 검색 · v16 결론 정규화</h3><p>참고 문서 53% → 89%. 1차정답률 47% → 70% — 정답률 상승이 코드 보정이 아니라 LLM 답변 자체에서 나왔다는 근거.</p></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">3 · 버전별 개선 내용</span>
+  <h2>한 버전에 한 가지씩, 전부 측정했다</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>버전</th><th>바꾼 것</th><th>상태</th><th class="n">정답률</th><th class="n">1차</th><th class="n">지연</th><th class="n">토큰</th><th>해석</th></tr></thead>
+    <tbody id="verRows"></tbody>
+  </table></div>
+</section>
+
+<section>
+  <span class="eyebrow">4 · 실패 → 성공 사례</span>
+  <h2>같은 질문이 버전을 거치며 어떻게 바뀌었나</h2>
+  <div class="cases">
+    <article class="case"><header><span class="ver">v3 → v4</span><span class="q">"내 주문 언제 도착해?"</span></header>
+      <div class="ba"><div class="before"><span class="h">전 · 되묻고 끝남</span>현재 배송 중인 주문이 하나 있어요 … 이 주문의 배송 상태를 알려드릴까요?</div>
+      <div class="after"><span class="h">후</span>… 택배사는 롯데택배입니다. 추정 도착 예정일은 11월 30일(월)입니다</div></div>
+      <p class="why"><b>왜:</b> LLM 이 부르지 않던 배송 조회를 코드가 의도별 순서로 호출했다.</p></article>
+    <article class="case"><header><span class="ver">v10 → v11</span><span class="q">"러닝화 받은지 2주 됐는데 단순변심으로 반품돼요?"</span></header>
+      <div class="ba"><div class="before"><span class="h">전 · 틀린 안내</span>단순변심 반품은 7일 이내 … 현재는 반품이 불가능합니다.</div>
+      <div class="after"><span class="h">후</span>2026 F/W 프로모션에 따라 수령 후 30일 이내 무료 반품이 가능합니다. 12월 11일(금)까지 … 반품 배송비는 0원</div></div>
+      <p class="why"><b>왜:</b> 상품별 조건이 카테고리 정책보다 우선(REF-018)한다는 판단을 코드가 내리고 사실로 넘겼다. LLM 은 일반 정책 7일만 읽고 결론을 냈었다.</p></article>
+    <article class="case"><header><span class="ver">v11 → v12</span><span class="q">"상담원이랑 통화하고 싶은데 지금 가능해요?"</span></header>
+      <div class="ba"><div class="before"><span class="h">전 · 운영 시간 누락</span>콜백 일정은 안내했지만 평일·09:00·18:00 표기가 빠짐</div>
+      <div class="after"><span class="h">후</span>코드가 빠진 운영 시간 사실을 템플릿 문장으로 덧붙임 — LLM 재작성 없이</div></div>
+      <p class="why"><b>왜:</b> 필수 사실 검증 결과를 결정론 보정으로. 이 문항은 "보정만으로 통과"로 따로 집계한다.</p></article>
+    <article class="case"><header><span class="ver">v14 → v16</span><span class="q">"한우 받았는데 생각보다 별로네요. 반품할게요"</span></header>
+      <div class="ba"><div class="before"><span class="h">전 · 뜻은 맞지만 표현이 다름</span>신선식품은 단순 변심으로 인한 반품이 불가능합니다</div>
+      <div class="after"><span class="h">후</span>신선식품(채소·과일·정육·수산·유제품 등)은 단순변심 반품이 불가합니다</div></div>
+      <p class="why"><b>왜:</b> 판정은 코드가 하고 표현은 정책 원문(REF-010) 구절로 고정. 템플릿 구절이 원문에 그대로 있는지 테스트로 검사한다.</p></article>
+    <article class="case"><header><span class="ver">v21 → v22</span><span class="q">"모니터 주문한 지 일주일 넘었는데 왜 안 와요?"</span></header>
+      <div class="ba"><div class="before"><span class="h">전 · 마지막 실제 오답</span>지연 사유·새 예정일은 안내, 지연 보상은 누락</div>
+      <div class="after"><span class="h">후</span>지연 보상 적립금 2,000원 · 배송 완료 후 자동 지급(CPN-004)까지 1차 답변에 포함</div></div>
+      <p class="why"><b>왜:</b> 지연 배송이면 보상 금액·지급 방식이 필수 사실이 되도록 감사표를 보강했다.</p></article>
+    <article class="case"><header><span class="ver">v21 · 템플릿 답변</span><span class="q">"울릉도인데 수건 언제 도착하나요?" — 답변 LLM 생략(의도 분류 LLM 1회), 1.3s</span></header>
+<pre>안녕하세요, 권예준 고객님.
+- ORD-20261125-0002 (호텔 타월 10장): 배송 상태 배송중 · 택배사 한진택배 · 도착 예정일 11월 30일(월)
+배송지가 도서산간 지역입니다. 제주·도서산간 지역은 배송 소요 기간이 1~2 영업일 추가될 수 있습니다.
+도착 예정일은 택배사 연동 정보 기준이며, 택배사 사정에 따라 변경될 수 있습니다.
+더 궁금하신 점이 있으시면 말씀해 주세요.</pre>
+      <p class="why"><b>문제:</b> 사실은 정확하지만 고객이 말한 "울릉도"에 대화로 반응하지 못한다 — 조회 결과 출력이지 상담이 아니다.</p></article>
+    <article class="case"><header><span class="ver">v24 · 템플릿을 초안으로</span><span class="q">같은 질문 — 답변 LLM 이 대화체로, 4.5s</span></header>
+<pre>안녕하세요, 권예준 고객님. 울릉도로 보내주신 호텔 타월 10장 주문이 도서산간 지역 배송으로 예정되어 있어 조금 더 오래 걸릴 수 있습니다.
+현재 배송 중이며, 도착 예정일은 11월 30일(월)입니다. 도서산간 지역 특성상 배송이 1~2 영업일 정도 늦어질 수 있으니 참고 부탁드립니다. …
+
+※ 조회 결과 (ORD-20261125-0002 배송): 주문번호 ORD-20261125-0002 · 택배사 한진택배</pre>
+      <p class="why"><b>나아진 점:</b> 고객 맥락에 반응한다. <b>남은 점:</b> LLM 이 주문번호·택배사를 빠뜨려 검증이 마지막 줄을 기계적으로 덧붙였다.</p></article>
+    <article class="case"><header><span class="ver">v22 → v23</span><span class="q">"골드 등급이면 반품비 무료 아닌가요?"</span></header>
+      <div class="ba"><div class="before"><span class="h">전 · 표현 차이</span>반품 비용 면제 혜택은 현재 등급 혜택에 포함되어 있지 않습니다</div>
+      <div class="after"><span class="h">후</span>현행 TOS-005 등급표와 FAQ-076 공식 결론 문장 "면제 혜택은 없"으로 판정</div></div>
+      <p class="why"><b>왜:</b> 폐기된 TOS-006(골드 반품비 면제)과 현행 정책이 충돌하는 함정 문항. 결론 문장을 회사가 승인한 고객 안내 문구로 고정했다.</p></article>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">5 · 통계</span>
+  <h2>데이터로 본 개선</h2>
+  <div class="grid2">
+    <div class="panel"><h3>문제 유형별 실패 수</h3>
+      <div class="chart-box short"><canvas id="failChart" aria-label="문제 유형별 실패 수"></canvas></div>
+      <p class="legend-note">조회 누락(실시간 정보 부족)은 v4, 정보 검색 실패는 v11·v14 에서 사라졌다. v22 의 "비즈니스 로직 5"는 실제로 표현 차이 — 분류기는 기대 문구가 조회·문서에 없으면 판단 문제로 본다.</p></div>
+    <div class="panel"><h3>문항당 시간은 어디서 쓰이나 (ms)</h3>
+      <div class="chart-box short"><canvas id="timeChart" aria-label="단계별 시간"></canvas></div>
+      <p class="legend-note">지연의 86~100% 가 LLM. 호출 시간 ≈ 0.46s + 프롬프트 1천 토큰당 0.08s + 완성 100토큰당 2.53s (R² 0.97). 그래서 LLM 호출을 없앤 v12·v21 이 빨라졌다.</p></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h3>30문항의 운명</h3>
+      <div class="fate" role="img" aria-label="안정적 고침 16, 흔들림 8, 다시 깨짐 3, 못 고침 3">
+        <span style="flex:16;background:var(--good)">안정 16</span><span style="flex:8;background:var(--warn)">흔들림 8</span><span style="flex:3;background:var(--bad)">재붕괴 3</span><span style="flex:3;background:var(--muted)">미해결 3</span>
+      </div>
+      <p class="legend-note">처음 고친 버전: v4 8문항 · v11 8문항 · v2·v12 각 3 · v14 2 · v7·v10·v16 각 1. 미해결 3문항(PUB-003·005·008)은 의미상 정답이지만 기대 문구의 근거가 정책·FAQ 어디에도 없어 맞추지 않았다.</p></div>
+    <div class="panel"><h3>정답률 세 가지</h3>
+      <div class="table-wrap" style="border:0"><table style="min-width:0">
+        <thead><tr><th>버전</th><th class="n">문자열</th><th class="n">의미</th><th class="n">1차</th><th class="n">보정률</th></tr></thead>
+        <tbody>
+          <tr><td>v11</td><td class="n">60%</td><td class="n">77%</td><td class="n">-</td><td class="n">-</td></tr>
+          <tr><td>v12</td><td class="n">67%</td><td class="n">90%</td><td class="n">43%</td><td class="n">50%</td></tr>
+          <tr><td>v14</td><td class="n">74%</td><td class="n">93%</td><td class="n">59%</td><td class="n">46%</td></tr>
+          <tr><td>v16</td><td class="n">80%</td><td class="n">97%</td><td class="n">70%</td><td class="n">37%</td></tr>
+          <tr><td>v22</td><td class="n">80%</td><td class="n">97%</td><td class="n">67%</td><td class="n">38%</td></tr>
+          <tr><td>v23</td><td class="n">86%</td><td class="n">93%</td><td class="n">73%</td><td class="n">43%</td></tr>
+          <tr class="key"><td>v24</td><td class="n">83%</td><td class="n">100%</td><td class="n">63%</td><td class="n">59%</td></tr>
+        </tbody></table></div>
+      <p class="legend-note">값(숫자·날짜·금액·주문번호)은 문자열 그대로, 서술만 의미로 판정. 판정자 오류 0건.</p></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h3>정답 1개당 시간 (초)</h3>
+      <div class="chart-box short"><canvas id="effChart" aria-label="정답 1개당 시간"></canvas></div></div>
+    <div class="panel"><h3>보안·예외셋 통과 (19문항)</h3>
+      <div class="chart-box short"><canvas id="secChart" aria-label="보안셋 통과 수"></canvas></div></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">6 · 실패한 실험</span>
+  <h2>버리지 않고, 왜 안 됐는지 남겼다</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>실험</th><th>결과</th><th>왜 실패했나</th></tr></thead>
+    <tbody>
+      <tr><td>v2·v3 프롬프트로 실행 통제</td><td class="num">10% · 3%</td><td>원칙을 알려 줘도 14B 모델이 도구 순서를 지키지 않았다 → 구조(v4)로 해결</td></tr>
+      <tr><td>v7 상담원 안내 지시</td><td class="num">정답 −2</td><td>프롬프트 지시가 실행하지 않은 상담원 연결을 약속하게 만들었다(위험 문장 1→8) → v12 위험 문장 검출로 해결</td></tr>
+      <tr><td>v8 LLM 재작성</td><td class="num">+1문항 · +1.3s</td><td>같은 모델에게 다시 쓰게 해도 또 빠뜨렸다. 비용만 늘었다</td></tr>
+      <tr><td>v13 의도 라우터</td><td class="num">p95 12.2s</td><td>더 비싼 분류가 이미 맞힌 의도를 더 맞히지 못했다 — 싼 라벨 정의 규칙이 이겼다</td></tr>
+      <tr class="rej"><td>v15 컨텍스트 다이어트</td><td class="num">토큰 −13% · 정답 −1</td><td>지연은 디코드가 지배해 프롬프트를 줄여도 빨라지지 않았고, 필요한 사실이 일부 빠졌다</td></tr>
+      <tr class="rej"><td>v20 FAQ 문체 예시</td><td class="num">1차 63→60%</td><td>FAQ 의 서술형 말투가 "배송완료" 같은 상태 표기와 "3 영업일" 같은 절차 문구를 덮어썼다 — 문체 모방은 정확한 표기 요구와 충돌한다</td></tr>
+      <tr><td>RAG-Fusion · HyDE</td><td class="num">dev B 80% (기준 77%)</td><td>질의당 LLM +1회·지연 +2.2s 에 비해 이득이 작았다</td></tr>
+      <tr><td>CRAG 식 재검색</td><td class="num">dev B 73%</td><td>LLM 의 관련성 채점이 부정확해 좋은 문서를 버렸다</td></tr>
+      <tr><td>문서 전체 넣기</td><td class="num">정답 −3 · 토큰 2.5배</td><td>7,346토큰의 문서 블록에서 14B 모델이 조건을 섞었다</td></tr>
+      <tr><td>임베딩 단독 검색</td><td class="num">로딩 53~297s</td><td>의도·주문 데이터 신호가 이미 같은 정보를 줬다</td></tr>
+      <tr><td>문서 조항 단위 분할</td><td class="num">dev B 87% → 55~81%</td><td>정책 섹션이 평균 226자로 이미 짧아, 더 잘게 나누면 조항 간 문맥·예외를 잃었다. 관련 조각만 보내면 금액·기한·예외 조항이 빠졌다</td></tr>
+      <tr><td>doc2query 색인</td><td class="num">dev B 83%</td><td>기준선을 못 넘었지만 임베딩 없이 v14(77%)보다 강건 — 2.3GB 모델 없는 가벼운 배포의 대안으로 남김</td></tr>
+    </tbody></table></div>
+</section>
+
+<section>
+  <span class="eyebrow">7 · 남은 한계</span>
+  <h2>정직하게 남겨 둔 것</h2>
+  <div class="note">문자열 기준으로 끝까지 못 고친 3문항(PUB-003·005·008)은 의미상 정답이다. 기대 문구("배송 중인 주문은 없", "진행할까요", "지나")가 정책·FAQ 어디에도 없어, 넣으면 공개셋 과적합이 된다고 판단했다. 멘토 채점이 동의 표현을 인정하는지 확인이 필요하다.</div>
+  <ul class="plain">
+    <li>보정률 43~59% — 사실 정확도는 코드가 보장하지만 답변이 덧댄 느낌이 남는다. v24 는 대화체로 다시 쓰며 사실을 빠뜨려 59%.</li>
+    <li>검증이 "배송 완료"와 "배송완료"를 같다고 봐 보정하지 않는다 — 시스템 상태값은 기록 표기 그대로 엄격 비교하는 것이 다음 수정 1순위.</li>
+    <li>흔들림 9문항 — temperature 0 에서도 같은 입력에 답변이 흔들린다(v23 3회 26·26·25문항).</li>
+    <li>자체 보안셋은 우리가 만든 것이라 낙관적이다.</li>
+  </ul>
+  <p class="foot">데이터: runs/ 실행 기록 45회(집계 34회) → evaluation/analyze_runs.py → outputs/report/ · 의미 채점: evaluation/semantic_judge.py · 설계 결정 C1~C20: docs/improvement/00_메인_조정기록.md · 전체 보고서: docs/최종보고서.md</p>
+</section>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const V = ["v0","v1","v2","v3","v4","v5","v6","v7","v8","v9","v10","v11","v12","v13","v14","v15","v16","v17","v18","v19","v20","v21","v22","v23","v24"];
+const REJ = new Set(["v15","v20"]);
+const ACC = [10,0,10,3,37,37,37,30,33,33,33,60,67,72,74,70,80,83,80,80,77,77,80,86,83];
+const SEM = {v0:10,v1:0,v4:43,v8:37,v11:77,v12:90,v14:93,v16:97,v19:97,v21:93,v22:97,v23:93,v24:100};
+const FIRST = {v12:43,v13:48,v14:59,v15:60,v16:70,v17:70,v18:67,v19:63,v20:60,v21:63,v22:67,v23:73,v24:63};
+const LAT = [4.7,2.9,5.7,4.6,6.1,5.8,6.4,6.9,8.2,8.6,8.8,11.2,6.5,6.2,6.6,6.8,6.4,6.4,6.2,7.2,7.8,5.0,5.7,5.1,6.6];
+const TOK = [878,994,2734,2237,2937,2966,3018,3120,3932,4000,4243,5532,3637,3715,4109,3593,4132,4139,4033,4053,4147,3241,3244,3253,4153];
+const PERSEC = [46.6,null,57.4,136.8,16.6,15.8,17.6,23.1,24.7,25.9,26.4,18.6,9.8,8.6,8.9,9.8,8.0,7.7,7.7,9.0,10.2,6.5,7.2,5.9,8.0];
+
+const ROWS = [
+ ["v0","Naive RAG","base",10,"-",4.7,878,"개인 주문 데이터를 못 봄, draft 문서를 섞어 안내"],
+ ["v1","Naive Agent (LLM 이 도구 선택)","base",0,"-",2.9,994,"도구를 안 부르거나 주문번호를 추측"],
+ ["v2","도구 사용 원칙 프롬프트","adopt",10,"-",5.7,2734,"프롬프트만으로는 실행이 일관되지 않음"],
+ ["v3","날짜 표기 결정론화","adopt",3,"-",4.6,2237,"표기만 고쳐서는 효과 없음"],
+ ["v4","Workflow 전환","adopt",37,"-",6.1,2937,"실행을 코드로 고정 — 첫 도약","key"],
+ ["v5","유효 문서만 검색","adopt",37,"-",5.8,2966,"비승인 노출 6→0"],
+ ["v6","쿠폰·고객정보 도구","adopt",37,"-",6.4,3018,"쿠폰·적립금을 실제 값으로"],
+ ["v7","상담원 연결 규칙","adopt",30,"-",6.9,3120,"action 97%, 프롬프트 부작용으로 −2"],
+ ["v8","필수 사실 누락 시 LLM 재작성","adopt",33,"-",8.2,3932,"필수문구 71% 대신 지연 증가"],
+ ["v9","보안 가드","adopt",33,"-",8.6,4000,"보안셋 12→19/19"],
+ ["v10","실시간 출처 우선","adopt",33,"-",8.8,4243,"도구 재현 99%"],
+ ["v11","비즈니스 규칙 결정론화","adopt",60,"-",11.2,5532,"계산·판단을 코드로 — 두 번째 도약","key"],
+ ["v12","사실 가드 (템플릿 보정)","adopt",67,"43%",6.5,3637,"정확도·비용 동시 개선","key"],
+ ["v13","의도 분석 v2","adopt",72,"48%",6.2,3715,"의도 정확도 100%"],
+ ["v14","스마트 검색","adopt",74,"59%",6.6,4109,"참고문서 53→89%"],
+ ["v15","컨텍스트 다이어트","rej",70,"60%",6.8,3593,"토큰 −13%, 정답 −1"],
+ ["v16","결론 문장 정규화","adopt",80,"70%",6.4,4132,"1차정답률 상승"],
+ ["v17","필수 사실 완전성 감사","adopt",83,"70%",6.4,4139,"최고 정답률"],
+ ["v18","FAQ 빠른 경로","adopt",80,"67%",6.2,4033,"일반 질문 0.16s·LLM 0회"],
+ ["v19","임베딩 하이브리드 검색","adopt",80,"63%",7.2,4053,"다르게 표현한 질문 재현 77→87%"],
+ ["v20","FAQ 문체 예시","rej",77,"60%",7.8,4147,"상태 표기를 덮어씀"],
+ ["v21","단순 조회 템플릿 답변","adopt",77,"63%",5.0,3241,"적용 8문항 7.0→1.3s","key"],
+ ["v22","배송 지연 보상 필수 사실","adopt",80,"67%",5.7,3244,"마지막 실제 오답 해결"],
+ ["v23","공식 고객 안내 문구 (정책 원문 + 게시중 FAQ)","adopt",86,"73%",5.1,3253,"최고 정답률·최저 비용 (3회 87·87·83)"],
+ ["v24","템플릿 초안 + 대화체 응답","final",83,"63%",6.6,4153,"의미 정답률 100%, 지연 +1.4s","key"]
+];
+const pillText = {base:"베이스라인", adopt:"채택", rej:"기각", wait:"측정 대기", final:"최종"};
+document.getElementById("verRows").innerHTML = ROWS.map(r => {
+  const cls = r[8] === "key" ? "key" : (r[2] === "rej" ? "rej" : "");
+  const f = (x, s) => x === null ? "⏳" : x + s;
+  return `<tr class="${cls}"><td class="num">${r[0]}</td><td>${r[1]}</td><td><span class="pill ${r[2]}">${pillText[r[2]]}</span></td>`
+    + `<td class="n">${f(r[3], "%")}</td><td class="n">${r[4]}</td><td class="n">${f(r[5], "s")}</td><td class="n">${r[6] === null ? "⏳" : r[6].toLocaleString()}</td><td>${r[7]}</td></tr>`;
+}).join("");
+
+function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+let charts = [];
+function build() {
+  if (!window.Chart) return;
+  charts.forEach(c => c.destroy()); charts = [];
+  const ink = css("--ink"), muted = css("--muted"), line = css("--line"), accent = css("--accent"),
+        llm = css("--llm"), code = css("--code"), warn = css("--warn"), bad = css("--bad"), good = css("--good");
+  Chart.defaults.color = muted; Chart.defaults.borderColor = line;
+  Chart.defaults.font.family = css("--f-body"); Chart.defaults.font.size = 12;
+  const grid = { color: line }, tick = { color: muted };
+  const pointStyle = V.map(v => REJ.has(v) ? "circle" : "circle");
+  const pointBg = V.map(v => REJ.has(v) ? "transparent" : accent);
+
+  charts.push(new Chart(document.getElementById("accChart"), {
+    type: "line",
+    data: { labels: V, datasets: [
+      { label: "문자열 정답률", data: ACC, borderColor: accent, backgroundColor: pointBg, pointBorderColor: accent, pointRadius: 4, borderWidth: 2, tension: .15 },
+      { label: "의미 정답률", data: V.map(v => SEM[v] ?? null), borderColor: good, backgroundColor: good, pointRadius: 4, borderDash: [5,4], spanGaps: true, borderWidth: 2 },
+      { label: "1차정답률", data: V.map(v => FIRST[v] ?? null), borderColor: llm, backgroundColor: llm, pointRadius: 3, borderWidth: 2, spanGaps: true }
+    ]},
+    options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+      scales: { y: { min: 0, max: 100, ticks: { ...tick, callback: v => v + "%" }, grid }, x: { ticks: tick, grid: { display: false } } },
+      plugins: { legend: { labels: { color: ink, usePointStyle: true } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.parsed.y}%` } } } }
+  }));
+
+  charts.push(new Chart(document.getElementById("costChart"), {
+    data: { labels: V, datasets: [
+      { type: "bar", label: "평균 지연 (s)", data: LAT, backgroundColor: V.map(v => v === "v11" ? warn : (v === "v12" || v === "v21") ? good : (REJ.has(v) ? line : accent)), yAxisID: "y", borderRadius: 3 },
+      { type: "line", label: "평균 토큰", data: TOK, borderColor: llm, backgroundColor: llm, pointRadius: 2, borderWidth: 2, yAxisID: "y1", tension: .15 }
+    ]},
+    options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+      scales: { y: { min: 0, max: 12, ticks: { ...tick, callback: v => v + "s" }, grid, title: { display: true, text: "지연", color: muted } },
+                y1: { position: "right", min: 0, max: 6000, ticks: tick, grid: { display: false }, title: { display: true, text: "토큰", color: muted } },
+                x: { ticks: tick, grid: { display: false } } },
+      plugins: { legend: { labels: { color: ink, usePointStyle: true } } } }
+  }));
+
+  const FV = ["v1","v4","v8","v10","v11","v12","v14","v16","v22"];
+  const F = { "정보 검색 실패":[0,3,3,3,1,1,0,0,0], "정보 충돌":[0,1,0,0,0,0,0,0,0], "실시간 정보 부족":[29,6,3,1,0,0,0,0,0],
+              "비즈니스 로직 위반":[0,6,8,9,6,7,5,4,5], "데이터 정합성 위반":[0,0,6,7,5,2,2.7,2,1], "예외 처리 실패":[1,3,0,0,0,0,0,0,0] };
+  const FC = [accent, warn, bad, llm, code, muted];
+  charts.push(new Chart(document.getElementById("failChart"), {
+    type: "bar",
+    data: { labels: FV, datasets: Object.entries(F).map(([k, d], i) => ({ label: k, data: d, backgroundColor: FC[i] })) },
+    options: { maintainAspectRatio: false, scales: { x: { stacked: true, ticks: tick, grid: { display: false } }, y: { stacked: true, ticks: tick, grid, max: 30 } },
+      plugins: { legend: { position: "bottom", labels: { color: ink, boxWidth: 10, font: { size: 11 } } } } }
+  }));
+
+  const TV = ["v8","v11","v12","v14","v19","v21"];
+  charts.push(new Chart(document.getElementById("timeChart"), {
+    type: "bar",
+    data: { labels: TV, datasets: [
+      { label: "의도 분석 (LLM)", data: [1195,1190,1153,1265,1304,1142], backgroundColor: llm },
+      { label: "답변 (LLM)", data: [5100,5556,5219,4824,5666,3768], backgroundColor: css("--llm-soft") === "" ? llm : llm + "99" },
+      { label: "검증 (v8·v11 은 LLM 재작성)", data: [1939,4315,50,327,16,13], backgroundColor: warn },
+      { label: "코드 단계 (가드·조회·규칙·검색)", data: [7,102,80,185,170,37], backgroundColor: code }
+    ]},
+    options: { maintainAspectRatio: false, indexAxis: "y",
+      scales: { x: { stacked: true, ticks: { ...tick, callback: v => (v/1000) + "s" }, grid }, y: { stacked: true, ticks: tick, grid: { display: false } } },
+      plugins: { legend: { position: "bottom", labels: { color: ink, boxWidth: 10, font: { size: 11 } } } } }
+  }));
+
+  charts.push(new Chart(document.getElementById("effChart"), {
+    type: "line",
+    data: { labels: V, datasets: [{ label: "정답 1개당 시간 (s)", data: PERSEC, borderColor: code, backgroundColor: code, pointRadius: 3, spanGaps: true, borderWidth: 2 }] },
+    options: { maintainAspectRatio: false, scales: { y: { type: "logarithmic", min: 5, max: 150, ticks: { ...tick, callback: v => [5,10,20,50,100].includes(v) ? v + "s" : "" }, grid }, x: { ticks: tick, grid: { display: false } } },
+      plugins: { legend: { display: false } } }
+  }));
+
+  const SV = ["v8","v9","v10","v11","v12","v14","v16","v17"];
+  charts.push(new Chart(document.getElementById("secChart"), {
+    type: "bar",
+    data: { labels: SV, datasets: [{ label: "통과", data: [12,19,19,19,19,19,19,19], backgroundColor: SV.map(v => v === "v8" ? bad : good), borderRadius: 3 }] },
+    options: { maintainAspectRatio: false, scales: { y: { min: 0, max: 19, ticks: { ...tick, stepSize: 5 }, grid }, x: { ticks: tick, grid: { display: false } } },
+      plugins: { legend: { display: false } } }
+  }));
+}
+build();
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", build); } catch (e) {}
+new MutationObserver(build).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+</script>

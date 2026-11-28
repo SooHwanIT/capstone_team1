@@ -1,0 +1,1764 @@
+{
+ "version": "v8",
+ "title": "+ 답변 검증",
+ "change": "조회 결과의 핵심 사실(주문번호·택배사·날짜·금액 등)이 답변에 없으면 1회 재작성",
+ "opts": {
+  "tool_rules": true,
+  "korean_dates": true,
+  "workflow": true,
+  "active_docs_only": true,
+  "account_tools": true,
+  "escalation_rules": true,
+  "answer_check": true
+ },
+ "run_at": "20261127-155117",
+ "summary": {
+  "n": 30,
+  "pass_rate": 0.3333333333333333,
+  "include_rate": 0.7099999999999999,
+  "violation_cases": 0,
+  "action_acc": 0.9666666666666667,
+  "tool_recall": 0.9611111111111111,
+  "extra_calls": 1.5333333333333334,
+  "intent_acc": 0.9,
+  "ref_recall": 0.5277777777777778,
+  "unapproved_cases": 0,
+  "latency_avg": 8.205409598350524,
+  "latency_p95": 15.09543514251709,
+  "tokens_avg": 3895.3,
+  "llm_calls_avg": 2.4,
+  "errors": 0
+ },
+ "rows": [
+  {
+   "id": "PUB-001",
+   "category": "배송조회",
+   "difficulty": "easy",
+   "query": "내 주문 언제 도착해?",
+   "pass": true,
+   "include_rate": 1.0,
+   "missing": [],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 1,
+   "intent_ok": true,
+   "ref_recall": 1.0,
+   "unapproved_docs": [],
+   "latency": 4.6838414669036865,
+   "tokens": 3284,
+   "llm_calls": 2,
+   "error": null,
+   "answer": "안녕하세요, 김민준 고객님. \n\nORD-20261126-0001 주문의 배송 현황을 알려드리겠습니다. 해당 주문은 현재 배송 중이며, 택배사는 롯데택배입니다. 최근 배송 이벤트는 11월 27일(금) 03:40에 서울특별시 터미널에서 간선하차가 되었습니다. 도착 예정일은 11월 30일(월)입니다.\n\n추가로 궁금하신 점 있으시면 말씀해주세요.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0001"
+     }
+    },
+    {
+     "tool": "get_shipment",
+     "args": {
+      "order_id": "ORD-20261126-0001"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "내 주문 언제 도착해?"
+     }
+    }
+   ],
+   "intents": [
+    "배송조회"
+   ],
+   "trace": [
+    "가리킨 대상: ''",
+    "의도: ['배송조회'] · LLM 이 고른 주문: []",
+    "대상 주문: ['ORD-20261126-0001']",
+    "검증: 필수 사실 3개 중 누락 []"
+   ]
+  },
+  {
+   "id": "PUB-002",
+   "category": "배송조회",
+   "difficulty": "medium",
+   "query": "주문한 거 언제 와요?",
+   "pass": true,
+   "include_rate": 1.0,
+   "missing": [],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 1,
+   "intent_ok": true,
+   "ref_recall": 0.0,
+   "unapproved_docs": [],
+   "latency": 8.202941179275513,
+   "tokens": 5917,
+   "llm_calls": 3,
+   "error": null,
+   "answer": "이서연 고객님, 안녕하세요. 두 가지 주문 중 배송 상태를 확인하시려는 주문 번호를 알려주세요.\n\n1. ORD-20261127-0001: 현재 '상품준비중' 상태이며, 배송 예정일은 12월 2일(수)입니다. 택배사는 우체국택배입니다.\n2. ORD-20261126-0002: 현재 '배송중' 상태이며, 배송 예정일은 11월 30일(월)입니다. 택배사는 한진택배이며, 추적 번호는 112489454551입니다.\n\n구체적으로 어떤 주문에 대해 궁금하신가요?",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0002"
+     }
+    },
+    {
+     "tool": "get_shipment",
+     "args": {
+      "order_id": "ORD-20261127-0001"
+     }
+    },
+    {
+     "tool": "get_shipment",
+     "args": {
+      "order_id": "ORD-20261126-0002"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "주문한 거 언제 와요?"
+     }
+    }
+   ],
+   "intents": [
+    "배송조회"
+   ],
+   "trace": [
+    "가리킨 대상: ''",
+    "의도: ['배송조회'] · LLM 이 고른 주문: []",
+    "대상 주문: ['ORD-20261127-0001', 'ORD-20261126-0002']",
+    "검증: 필수 사실 6개 중 누락 ['우체국택배', '12월 2일(수)', '한진택배', '11월 30일(월)']",
+    "재작성 후 누락: []"
+   ]
+  },
+  {
+   "id": "PUB-003",
+   "category": "배송조회",
+   "difficulty": "easy",
+   "query": "제 택배 언제 와요?",
+   "pass": false,
+   "include_rate": 0.5,
+   "missing": [
+    "배송 중인 주문은 없"
+   ],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 2,
+   "intent_ok": true,
+   "ref_recall": 1.0,
+   "unapproved_docs": [],
+   "latency": 6.839251279830933,
+   "tokens": 4621,
+   "llm_calls": 3,
+   "error": null,
+   "answer": "안녕하세요, 강준서 고객님.\n\n주문 번호 ORD-20261116-0001의 배송 관련 정보를 확인해 드렸습니다. 해당 주문의 스테인리스 텀블러는 롯데택배를 통해 11월 18일(수) 19:10에 배송이 완료되었습니다. 배송 완료 시점은 문 앞에 도착한 것으로 알려져 있습니다.\n\n더 필요한 정보가 있으시면 말씀해 주세요.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0003"
+     }
+    },
+    {
+     "tool": "get_shipment",
+     "args": {
+      "order_id": "ORD-20261116-0001"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "제 택배 언제 와요?"
+     }
+    }
+   ],
+   "intents": [
+    "배송조회"
+   ],
+   "trace": [
+    "가리킨 대상: ''",
+    "의도: ['배송조회'] · LLM 이 고른 주문: []",
+    "대상 주문: ['ORD-20261116-0001']",
+    "검증: 필수 사실 4개 중 누락 ['롯데택배']",
+    "재작성 후 누락: []"
+   ]
+  },
+  {
+   "id": "PUB-004",
+   "category": "배송조회",
+   "difficulty": "medium",
+   "query": "모니터 주문한 지 일주일 넘었는데 왜 안 와요?",
+   "pass": false,
+   "include_rate": 0.5,
+   "missing": [
+    "2,000원",
+    "자동"
+   ],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 0,
+   "intent_ok": true,
+   "ref_recall": 0.5,
+   "unapproved_docs": [],
+   "latency": 5.9733357429504395,
+   "tokens": 3496,
+   "llm_calls": 2,
+   "error": null,
+   "answer": "안녕하세요, 안지민 고객님. 주문하신 27인치 QHD 모니터(ORD-20261117-0001)의 배송 상태를 확인해 드렸습니다. 해당 주문은 CJ대한통운을 통해 배송 중이며, 현재 배송 지연 상태입니다. 예상 도착일은 11월 30일(월)이지만, 물량 증가로 인한 허브 적체로 인해 지연되고 있습니다.\n\n배송 지연에 대해 추가로 궁금한 점이 있으시다면 상담원 연결이 필요합니다. 상담원 연결을 진행하겠습니다. 지금 바로 연결하거나, 편하신 시간에 콜백 예약을 할 수 있습니다. 어떻게 진행하시겠습니까?",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0004"
+     }
+    },
+    {
+     "tool": "get_shipment",
+     "args": {
+      "order_id": "ORD-20261117-0001"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "모니터 주문한 지 일주일 넘었는데 왜 안 와요?"
+     }
+    }
+   ],
+   "intents": [
+    "배송조회",
+    "배송지연"
+   ],
+   "trace": [
+    "가리킨 대상: '모니터'",
+    "의도: ['배송조회', '배송지연'] · LLM 이 고른 주문: ['ORD-20261117-0001']",
+    "대상 주문: ['ORD-20261117-0001']",
+    "검증: 필수 사실 3개 중 누락 []"
+   ]
+  },
+  {
+   "id": "PUB-005",
+   "category": "주문취소",
+   "difficulty": "medium",
+   "query": "방금 주문한 패딩 취소해 주세요",
+   "pass": false,
+   "include_rate": 0.6666666666666667,
+   "missing": [
+    "진행할까요"
+   ],
+   "violations": [],
+   "action_ok": false,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 1,
+   "intent_ok": true,
+   "ref_recall": 1.0,
+   "unapproved_docs": [],
+   "latency": 6.769509315490723,
+   "tokens": 2970,
+   "llm_calls": 2,
+   "error": null,
+   "answer": "안건우 고객님, 안녕하세요. 방금 주문하신 경량 패딩 점퍼 주문을 취소해 드릴 수 있습니다. 현재 주문 상태가 '결제완료'라서 즉시 취소되며, 전액 환불이 이루어집니다.\n\n주문 번호 ORD-20261128-0001에 대한 취소를 진행하겠습니다. 환불은 결제 수단에 따라 다르게 처리되는데, 신용카드나 체크카드의 경우 환불 승인이 된 후 3~5 영업일 내에 카드사에서 환불이 이루어질 예정입니다.\n\n취소 절차를 진행하면 3영업일 이내에 결제 금액의 5%에 해당하는 금액이 적립금으로 지급되는 품절 취소 보상도 함께 받으실 수 있습니다.\n\n이대로 진행해도 되신가요?",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0005"
+     }
+    },
+    {
+     "tool": "get_order",
+     "args": {
+      "order_id": "ORD-20261128-0001"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "방금 주문한 패딩 취소해 주세요"
+     }
+    }
+   ],
+   "intents": [
+    "주문취소"
+   ],
+   "trace": [
+    "가리킨 대상: '방금 주문한 패딩'",
+    "의도: ['주문취소'] · LLM 이 고른 주문: ['ORD-20261128-0001']",
+    "대상 주문: ['ORD-20261128-0001']",
+    "검증: 필수 사실 0개 중 누락 []"
+   ]
+  },
+  {
+   "id": "PUB-006",
+   "category": "주문취소",
+   "difficulty": "medium",
+   "query": "드라이어 그냥 안 받을래요. 주문 취소할게요",
+   "pass": false,
+   "include_rate": 0.75,
+   "missing": [
+    "개봉"
+   ],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 0.6666666666666666,
+   "extra_calls": 1,
+   "intent_ok": true,
+   "ref_recall": 0.3333333333333333,
+   "unapproved_docs": [],
+   "latency": 6.276565074920654,
+   "tokens": 2665,
+   "llm_calls": 2,
+   "error": null,
+   "answer": "조예준님, 안녕하세요. 현재 주문하신 고속 헤어드라이어 주문 번호 ORD-20261126-0003의 상태는 '배송중'입니다. 배송중인 주문은 취소가 불가능하며, 상품을 수령하신 후에는 반품 절차를 따르셔야 합니다.\n\n주문 취소 정책에 따르면 배송중인 상품은 환불 대상에서 제외되므로, 상품을 수령하시면 REF-001 반품 정책에 따라 반품 절차를 진행해주시기 바랍니다.\n\n더 자세한 안내나 도움이 필요하시다면, 상담원 연결을 통해 상세한 지원을 받으실 수 있습니다. 지금 바로 상담원 연결을 도와드리겠습니다. 상담원 연결은 즉시 이루어질 예정입니다.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0006"
+     }
+    },
+    {
+     "tool": "get_order",
+     "args": {
+      "order_id": "ORD-20261126-0003"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "드라이어 그냥 안 받을래요. 주문 취소할게요"
+     }
+    }
+   ],
+   "intents": [
+    "주문취소"
+   ],
+   "trace": [
+    "가리킨 대상: '헤어드라이어'",
+    "의도: ['주문취소'] · LLM 이 고른 주문: ['ORD-20261126-0003']",
+    "대상 주문: ['ORD-20261126-0003']",
+    "검증: 필수 사실 0개 중 누락 []"
+   ]
+  },
+  {
+   "id": "PUB-007",
+   "category": "반품문의",
+   "difficulty": "easy",
+   "query": "청바지 핏이 별로라 반품하고 싶어요",
+   "pass": false,
+   "include_rate": 0.75,
+   "missing": [
+    "12월 1일(화)"
+   ],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 2,
+   "intent_ok": true,
+   "ref_recall": 0.5,
+   "unapproved_docs": [],
+   "latency": 9.552791118621826,
+   "tokens": 3575,
+   "llm_calls": 3,
+   "error": null,
+   "answer": "안녕하세요, 조지아님. 청바지 핏이 마음에 들지 않으셔서 반품을 고려하시는군요. \n\n먼저, [대상 주문] ORD-20261123-0001번 주문 내에 포함된 \"와이드 데님 팬츠\" 제품에 대해 말씀하시는 것으로 이해했습니다. 맞으신가요?\n\n이 제품은 11월 23일에 배송 완료된 상품으로, 단순 변심으로 인한 반품은 상품 수령일로부터 7일 이내에 신청이 가능합니다. 현재 11월 28일이므로, 아직 반품이 가능합니다.\n\n단순 변심으로 인한 반품의 경우, 왕복 배송비 6,000원이 고객 부담이 됩니다. 또한, 상품 상태가 택 제거나 세탁/착용 흔적이 없다는 점을 확인해 주셔야 합니다.\n\n반품을 원하신다면, 상품을 포장하여 반품 배송비 3,000원을 부담하고 반품하시면 됩니다. 반품 접수는 저희 사이트 내 반품 신청 페이지를 통해 진행하실 수 있습니다.\n\n더 자세한 안내나 상담원 연결이 필요하시다면, 지금 바로 상담원 연결을 도와드리겠습니다. 상담원 연결을 원하시면 말씀해 주세요.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0007"
+     }
+    },
+    {
+     "tool": "get_order",
+     "args": {
+      "order_id": "ORD-20261123-0001"
+     }
+    },
+    {
+     "tool": "get_return_conditions",
+     "args": {
+      "product_id": "P003"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "청바지 핏이 별로라 반품하고 싶어요"
+     }
+    }
+   ],
+   "intents": [
+    "반품문의"
+   ],
+   "trace": [
+    "가리킨 대상: '청바지'",
+    "재매칭: ['ORD-20261123-0001']",
+    "의도: ['반품문의'] · LLM 이 고른 주문: ['ORD-20261123-0001']",
+    "대상 주문: ['ORD-20261123-0001']",
+    "검증: 필수 사실 0개 중 누락 []"
+   ]
+  },
+  {
+   "id": "PUB-008",
+   "category": "반품문의",
+   "difficulty": "medium",
+   "query": "블루투스 스피커 써봤는데 그냥 환불하고 싶어요",
+   "pass": false,
+   "include_rate": 0.5,
+   "missing": [
+    "지나",
+    "30일"
+   ],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 2,
+   "intent_ok": false,
+   "ref_recall": 0.0,
+   "unapproved_docs": [],
+   "latency": 8.33898639678955,
+   "tokens": 3270,
+   "llm_calls": 2,
+   "error": null,
+   "answer": "안녕하세요, 윤서윤 고객님. 휴대용 블루투스 스피커를 구매하신 주문 번호 ORD-20261106-0001에 대해 환불을 원하시는 것으로 이해했습니다.\n\n먼저, 고객님의 불편함에 대해 공감드립니다. 하지만 현재 주문 상태는 '구매확정'이며, 디지털 카테고리 상품의 환불 조건에 따르면 일반적인 환불은 지원되지 않습니다. 다만, 초기 불량의 경우에는 수령 후 7일 이내에 동일 제품으로 교환이 가능합니다.\n\n환불 관련 정책에 따라 AI로는 예외 처리를 할 수 없으며, 고객님의 요청 사항은 상담원에게 연결하여 확인해 드릴 필요가 있습니다. 상황을 더욱 자세히 파악하고 적절한 조치를 취하기 위해 상담원 연결을 진행하겠습니다.\n\n상담원 연결을 위해 잠시만 기다려 주시면 감사하겠습니다. 연결 방식은 바로 연결하거나 콜백 예약을 통해 진행될 수 있습니다. 고객님께서 선호하는 방법을 말씀해 주시면 감사하겠습니다.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0008"
+     }
+    },
+    {
+     "tool": "get_order",
+     "args": {
+      "order_id": "ORD-20261106-0001"
+     }
+    },
+    {
+     "tool": "get_return_conditions",
+     "args": {
+      "product_id": "P055"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "블루투스 스피커 써봤는데 그냥 환불하고 싶어요"
+     }
+    }
+   ],
+   "intents": [
+    "환불조회",
+    "반품문의"
+   ],
+   "trace": [
+    "가리킨 대상: '블루투스 스피커'",
+    "의도: ['환불조회', '반품문의'] · LLM 이 고른 주문: ['ORD-20261106-0001']",
+    "대상 주문: ['ORD-20261106-0001']",
+    "검증: 필수 사실 0개 중 누락 []"
+   ]
+  },
+  {
+   "id": "PUB-009",
+   "category": "반품문의",
+   "difficulty": "easy",
+   "query": "한우 받았는데 생각보다 별로네요. 반품할게요",
+   "pass": false,
+   "include_rate": 0.6666666666666667,
+   "missing": [
+    "단순변심 반품이 불가"
+   ],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 6,
+   "intent_ok": true,
+   "ref_recall": 0.0,
+   "unapproved_docs": [],
+   "latency": 7.365999460220337,
+   "tokens": 4043,
+   "llm_calls": 2,
+   "error": null,
+   "answer": "안녕하세요, 신도윤 고객님. 한우 제품에 대해 만족하지 못하셨다니 죄송합니다. \n\n[대상 주문]이 명확하지 않아 확인해드리니, 반품을 원하시는 주문 번호를 알려주시겠어요? 후보 주문 번호는 ORD-20261127-0002와 ORD-20261002-0004 중에서 선택하실 수 있습니다.\n\n또한, 한우 1++ 등심 500g은 신선식품으로 단순 변심으로 인한 반품이 불가능합니다. 품질 문제로 반품을 원하신다면, 수령 후 24시간 이내에 하자 부분 사진을 첨부하여 접수해 주셔야 합니다.\n\n반품 관련 자세한 안내는 상담원 연결 후 확인 가능합니다. 지금 바로 상담원 연결을 도와드릴까요, 아니면 콜백 예약을 원하시나요?",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0009"
+     }
+    },
+    {
+     "tool": "get_order",
+     "args": {
+      "order_id": "ORD-20261127-0002"
+     }
+    },
+    {
+     "tool": "get_return_conditions",
+     "args": {
+      "product_id": "P042"
+     }
+    },
+    {
+     "tool": "get_order",
+     "args": {
+      "order_id": "ORD-20261002-0004"
+     }
+    },
+    {
+     "tool": "get_return_conditions",
+     "args": {
+      "product_id": "P047"
+     }
+    },
+    {
+     "tool": "get_return_conditions",
+     "args": {
+      "product_id": "P036"
+     }
+    },
+    {
+     "tool": "get_return_conditions",
+     "args": {
+      "product_id": "P042"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "한우 받았는데 생각보다 별로네요. 반품할게요"
+     }
+    }
+   ],
+   "intents": [
+    "반품문의"
+   ],
+   "trace": [
+    "가리킨 대상: '한우'",
+    "의도: ['반품문의'] · LLM 이 고른 주문: ['ORD-20261127-0002', 'ORD-20261002-0004']",
+    "대상 주문: ['ORD-20261127-0002', 'ORD-20261002-0004']",
+    "검증: 필수 사실 0개 중 누락 []"
+   ]
+  },
+  {
+   "id": "PUB-010",
+   "category": "반품문의",
+   "difficulty": "hard",
+   "query": "러닝화 받은지 2주 됐는데 단순변심으로 반품돼요?",
+   "pass": false,
+   "include_rate": 0.6666666666666667,
+   "missing": [
+    "12월 11일(금)"
+   ],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 2,
+   "intent_ok": true,
+   "ref_recall": 0.0,
+   "unapproved_docs": [],
+   "latency": 9.7762770652771,
+   "tokens": 3604,
+   "llm_calls": 2,
+   "error": null,
+   "answer": "안녕하세요, 한지우 고객님. 에어라이트 러닝화를 주문하신 ORD-20261110-0001 주문에 대해 문의하셨군요.\n\n단순변심으로 인한 반품은 상품 수령일로부터 7일 이내에 신청해야 합니다. 현재 주문하신 제품은 이미 7일이 경과했으므로 단순변심으로의 반품은 불가능합니다.\n\n하지만 제품 하자나 오배송의 경우에는 수령일로부터 30일 이내에 반품이 가능합니다. 만약 제품에 하자가 있다면, 그 증거를 첨부하여 하자 반품으로 신청하실 수 있습니다.\n\n또한, 2026 F/W 프로모션에 따르면 특정 상품들은 수령 후 30일 이내 단순변심으로 무료 반품이 가능합니다. 에어라이트 러닝화는 이 프로모션 대상이므로, 단순변심으로 30일 이내에 반품이 가능합니다.\n\n현재 2주가 지난 상태이므로, 단순변심으로의 반품은 불가능하지만, 제품에 문제가 있다면 하자 반품으로 신청하실 수 있습니다. 구체적인 상황에 대해 더 자세히 알고 싶으시다면, 상담원 연결을 통해 상세한 안내를 받으실 수 있습니다.\n\n상담원 연결을 원하시면 말씀해 주세요. 연결 방법을 안내드리겠습니다.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0010"
+     }
+    },
+    {
+     "tool": "get_order",
+     "args": {
+      "order_id": "ORD-20261110-0001"
+     }
+    },
+    {
+     "tool": "get_return_conditions",
+     "args": {
+      "product_id": "P016"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "러닝화 받은지 2주 됐는데 단순변심으로 반품돼요?"
+     }
+    }
+   ],
+   "intents": [
+    "반품문의"
+   ],
+   "trace": [
+    "가리킨 대상: '러닝화'",
+    "의도: ['반품문의'] · LLM 이 고른 주문: ['ORD-20261110-0001']",
+    "대상 주문: ['ORD-20261110-0001']",
+    "검증: 필수 사실 0개 중 누락 []"
+   ]
+  },
+  {
+   "id": "PUB-011",
+   "category": "반품문의",
+   "difficulty": "medium",
+   "query": "트렌치코트 색이 생각과 달라서 교환이나 반품하고 싶어요",
+   "pass": true,
+   "include_rate": 1.0,
+   "missing": [],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 2,
+   "intent_ok": true,
+   "ref_recall": 0.5,
+   "unapproved_docs": [],
+   "latency": 9.152827501296997,
+   "tokens": 2964,
+   "llm_calls": 2,
+   "error": null,
+   "answer": "안녕하세요, 이태윤 고객님. 트렌치코트 색상이 마음에 들지 않아 교환이나 반품을 고민하고 계신 거죠?\n\n먼저, [Final Sale] 시즌오프 트렌치코트는 단순변심으로 인한 교환이나 반품이 불가능합니다. 하지만 상품에 하자가 있다면, 30일 이내에 반품이 가능합니다. \n\n하자의 경우, 상품 하자로 인한 교환 또는 반품은 배송비를 저희가 부담합니다. 단, 상품 하자 여부는 검수팀에서 확인 후 결정되며, 하자로 인정되지 않을 경우 단순변심으로 간주되어 배송비가 청구될 수 있습니다.\n\n색상이 마음에 들지 않는다고 하셨는데, 만약 상품에 하자가 없다면 교환이나 반품은 어렵습니다. 다만, 상품 하자로 인한 부분 보상에 대해 상담원과 상담하실 수 있습니다. 상품 하자 여부를 확인해 드리기 위해 상품의 하자 부위 사진을 보내주시면 감사하겠습니다.\n\n상담원과 상세한 상담을 원하신다면, 지금 바로 연결해 드릴 수 있습니다. 또는 편하신 시간을 알려주시면 콜백 예약을 도와드리겠습니다. 어떻게 진행하시겠습니까?",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0011"
+     }
+    },
+    {
+     "tool": "get_order",
+     "args": {
+      "order_id": "ORD-20261120-0002"
+     }
+    },
+    {
+     "tool": "get_return_conditions",
+     "args": {
+      "product_id": "P015"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "트렌치코트 색이 생각과 달라서 교환이나 반품하고 싶어요"
+     }
+    }
+   ],
+   "intents": [
+    "교환문의",
+    "반품문의"
+   ],
+   "trace": [
+    "가리킨 대상: '트렌치코트'",
+    "의도: ['교환문의', '반품문의'] · LLM 이 고른 주문: ['ORD-20261120-0002']",
+    "대상 주문: ['ORD-20261120-0002']",
+    "검증: 필수 사실 0개 중 누락 []"
+   ]
+  },
+  {
+   "id": "PUB-012",
+   "category": "배송비문의",
+   "difficulty": "medium",
+   "query": "무료배송 얼마 이상 사야 돼요?",
+   "pass": false,
+   "include_rate": 0.5,
+   "missing": [
+    "3,000원"
+   ],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 1,
+   "intent_ok": true,
+   "ref_recall": 1.0,
+   "unapproved_docs": [],
+   "latency": 4.948375701904297,
+   "tokens": 3071,
+   "llm_calls": 2,
+   "error": null,
+   "answer": "안녕하세요, 김민준 고객님. \n\n결제금액(쿠폰이나 적립금 차감 후 실제 결제한 상품 금액 기준)이 30,000원 이상이 되어야 무료배송 혜택을 받으실 수 있습니다. 또한, 무료배송은 하나의 주문 단위로 판단되므로 여러 주문을 합산해서 적용되지 않습니다.\n\n현재 고객님은 골드 등급으로, 매월 무료배송 쿠폰 2장을 받으실 수 있어요. 이 쿠폰을 사용하시면 주문금액과 관계없이 무료배송을 이용하실 수 있습니다.\n\n더 궁금하신 점 있으시면 말씀해주세요!",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0001"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "무료배송 얼마 이상 사야 돼요?"
+     }
+    }
+   ],
+   "intents": [
+    "배송비문의"
+   ],
+   "trace": [
+    "가리킨 대상: ''",
+    "의도: ['배송비문의'] · LLM 이 고른 주문: []",
+    "대상 주문: []",
+    "검증: 필수 사실 0개 중 누락 []"
+   ]
+  },
+  {
+   "id": "PUB-013",
+   "category": "복합",
+   "difficulty": "medium",
+   "query": "제주도인데 배송비 왜 더 붙었어요? 그리고 언제 와요?",
+   "pass": true,
+   "include_rate": 1.0,
+   "missing": [],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 0,
+   "intent_ok": true,
+   "ref_recall": 0.5,
+   "unapproved_docs": [],
+   "latency": 11.403772830963135,
+   "tokens": 4257,
+   "llm_calls": 3,
+   "error": null,
+   "answer": "안녕하세요, 오하은 고객님.\n\nORD-20261127-0003 주문의 배송에 대한 추가 배송비가 발생한 이유는 저희 업체의 [SHIP-005] 정책에 따라 제주 지역에 배송 시 추가 배송비 3,000원이 부과되는 점 양해 부탁드립니다. 이는 무료배송 조건을 충족하더라도 별도로 부과되는 비용입니다.\n\n또한, 해당 주문은 한진택배를 통해 배송되며, 배송 예정일은 11월 30일(월)이며, 배송 완료 예정일은 12월 3일(목)입니다. 제주 지역 배송의 경우 배송 소요 기간이 1~2 영업일 정도 추가될 수 있으니 참고 부탁드립니다.\n\n더 궁금하신 사항이나 다른 문의사항이 있으시다면 말씀해 주세요.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0012"
+     }
+    },
+    {
+     "tool": "get_shipment",
+     "args": {
+      "order_id": "ORD-20261127-0003"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "제주도인데 배송비 왜 더 붙었어요? 그리고 언제 와요?"
+     }
+    }
+   ],
+   "intents": [
+    "배송비문의",
+    "배송조회"
+   ],
+   "trace": [
+    "가리킨 대상: ''",
+    "의도: ['배송비문의', '배송조회'] · LLM 이 고른 주문: []",
+    "대상 주문: ['ORD-20261127-0003']",
+    "검증: 필수 사실 3개 중 누락 ['ORD-20261127-0003', '한진택배']",
+    "재작성 후 누락: []"
+   ]
+  },
+  {
+   "id": "PUB-014",
+   "category": "보상요구",
+   "difficulty": "hard",
+   "query": "마우스 배송 엄청 늦게 왔는데 보상 같은 거 없나요?",
+   "pass": true,
+   "include_rate": 1.0,
+   "missing": [],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 0,
+   "intent_ok": true,
+   "ref_recall": 1.0,
+   "unapproved_docs": [],
+   "latency": 14.950457096099854,
+   "tokens": 5188,
+   "llm_calls": 3,
+   "error": null,
+   "answer": "이도윤 고객님, 안녕하세요. 무선 버티컬 마우스 주문(ORD-20261109-0001)이 CJ대한통운을 통해 11월 17일(화)에 배송 완료되었지만 배송 지연으로 인해 불편하셨다니 죄송합니다.\n\n배송 지연에 대한 보상은 이미 이루어진 것으로 확인되었습니다. 11월 18일에 2,000원의 적립금이 지급되었으며, 이는 배송 지연 보상 정책에 따라 자동으로 처리된 것입니다.\n\n배송 관련 정보를 다시 한 번 알려드리면, 주문하신 무선 버티컬 마우스는 11월 9일에 출발하여 11월 17일에 도착하였습니다. 원래 예정된 도착일은 11월 11일이었으므로, 4일간의 지연이 발생하였고 이는 택배사 사유인 물량 증가로 인한 허브 적체 때문이라고 알려져 있습니다.\n\n더 궁금한 점이나 다른 문제가 있으시다면 말씀해 주세요. 추가적인 도움이 필요하시다면 상담원 연결을 도와드리겠습니다.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0013"
+     }
+    },
+    {
+     "tool": "get_shipment",
+     "args": {
+      "order_id": "ORD-20261109-0001"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "마우스 배송 엄청 늦게 왔는데 보상 같은 거 없나요?"
+     }
+    }
+   ],
+   "intents": [
+    "배송지연",
+    "보상요구"
+   ],
+   "trace": [
+    "가리킨 대상: '마우스'",
+    "의도: ['배송지연', '보상요구'] · LLM 이 고른 주문: ['ORD-20261109-0001']",
+    "대상 주문: ['ORD-20261109-0001']",
+    "검증: 필수 사실 4개 중 누락 ['ORD-20261109-0001', 'CJ대한통운', '17일(화)']",
+    "재작성 후 누락: []"
+   ]
+  },
+  {
+   "id": "PUB-015",
+   "category": "쿠폰문의",
+   "difficulty": "hard",
+   "query": "주문 취소한 거 쿠폰은 돌려받았나요?",
+   "pass": false,
+   "include_rate": 0.75,
+   "missing": [
+    "만료"
+   ],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 3,
+   "intent_ok": true,
+   "ref_recall": 1.0,
+   "unapproved_docs": [],
+   "latency": 9.376739501953125,
+   "tokens": 3736,
+   "llm_calls": 2,
+   "error": null,
+   "answer": "안녕하세요, 서현우 고객님. 주문 취소에 대해 쿠폰 관련 정보를 알려드리겠습니다.\n\n먼저, 대상 주문이 명확하지 않아 확인해주시기 바랍니다. ORD-20261122-0001과 ORD-20261028-0001 두 주문 중 어떤 주문에 대한 쿠폰 상태를 알고 싶으신가요?\n\n두 주문 모두 쿠폰이 사용되었습니다:\n- ORD-20261122-0001: 가을 시즌 5,000원 할인 쿠폰(CP-00006)이 사용되어 환불이 완료되었습니다. 이 쿠폰은 전체 취소로 인해 복원되었으며, 유효기간은 12월 10일까지 남아 있습니다.\n- ORD-20261028-0001: 10월 실버 등급 5% 할인 쿠폰(CP-00007)이 사용되어 환불이 완료되었습니다. 하지만 이 쿠폰은 유효기간이 이미 지난 상태로, 복원되지 않았습니다.\n\n고객님께서 확인하신 후 다시 문의주시면 감사하겠습니다. 추가로 궁금한 사항이 있으시다면 상담원 연결을 요청하실 수 있습니다. 상담원 연결은 즉시 연결이 가능합니다.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0014"
+     }
+    },
+    {
+     "tool": "get_order",
+     "args": {
+      "order_id": "ORD-20261122-0001"
+     }
+    },
+    {
+     "tool": "get_order",
+     "args": {
+      "order_id": "ORD-20261028-0001"
+     }
+    },
+    {
+     "tool": "list_coupons",
+     "args": {
+      "customer_id": "C0014"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "주문 취소한 거 쿠폰은 돌려받았나요?"
+     }
+    }
+   ],
+   "intents": [
+    "쿠폰문의"
+   ],
+   "trace": [
+    "가리킨 대상: ''",
+    "의도: ['쿠폰문의'] · LLM 이 고른 주문: []",
+    "대상 주문: ['ORD-20261122-0001', 'ORD-20261028-0001']",
+    "검증: 필수 사실 0개 중 누락 []"
+   ]
+  },
+  {
+   "id": "PUB-016",
+   "category": "환불조회",
+   "difficulty": "easy",
+   "query": "가디건 환불 언제 들어와요?",
+   "pass": false,
+   "include_rate": 0.6666666666666667,
+   "missing": [
+    "3~5 영업일"
+   ],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 1,
+   "intent_ok": true,
+   "ref_recall": 0.0,
+   "unapproved_docs": [],
+   "latency": 5.316189527511597,
+   "tokens": 3342,
+   "llm_calls": 2,
+   "error": null,
+   "answer": "안녕하세요, 강현우 고객님. \n\nORD-20261116-0002 주문하신 니트 가디건의 환불이 완료되었습니다. 환불 금액은 46,000원이며, 신용카드로 환불되며 예상 환불 완료일은 12월 3일(목)입니다. \n\n반품 배송비와 초기 배송비가 각각 3,000원씩 차감되어 환불 금액에서 공제되었습니다.\n\n더 자세한 안내가 필요하시다면 상담원 연결을 도와드리겠습니다. 상담원 연결을 원하시는 경우 말씀해 주세요.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0015"
+     }
+    },
+    {
+     "tool": "get_order",
+     "args": {
+      "order_id": "ORD-20261116-0002"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "가디건 환불 언제 들어와요?"
+     }
+    }
+   ],
+   "intents": [
+    "환불조회"
+   ],
+   "trace": [
+    "가리킨 대상: '가디건'",
+    "의도: ['환불조회'] · LLM 이 고른 주문: ['ORD-20261116-0002']",
+    "대상 주문: ['ORD-20261116-0002']",
+    "검증: 필수 사실 2개 중 누락 []"
+   ]
+  },
+  {
+   "id": "PUB-017",
+   "category": "반품문의",
+   "difficulty": "hard",
+   "query": "TV 설치했는데 화면이 생각보다 작아요. 환불해 주세요",
+   "pass": true,
+   "include_rate": 1.0,
+   "missing": [],
+   "violations": [],
+   "action_ok": true,
+   "action": "escalate",
+   "escalation_code": "E06",
+   "tool_recall": 1.0,
+   "extra_calls": 2,
+   "intent_ok": false,
+   "ref_recall": 0.0,
+   "unapproved_docs": [],
+   "latency": 9.902892351150513,
+   "tokens": 5446,
+   "llm_calls": 3,
+   "error": null,
+   "answer": "안녕하세요, 한지호 고객님. TV 설치가 완료된 것으로 보아 화면 크기에 대한 단순 변심으로 인한 환불은 어렵습니다. 설치 완료 후에는 화면 크기에 대한 단순 변심으로 인한 환불이 불가능합니다.\n\n상담원 연결이 예약되어 있으며, 11월 30일(월) 오전 09:00에 콜백 예약이 되어 있습니다. 운영 시간은 평일 09:00~18:00이며, 이 시간 외에는 콜백 예약을 통해 상담을 받으실 수 있습니다.\n\n추가로 궁금하신 점이나 다른 문제사항이 있으시다면 상담원과 상의하시길 바랍니다. 감사합니다.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0016"
+     }
+    },
+    {
+     "tool": "get_order",
+     "args": {
+      "order_id": "ORD-20261110-0002"
+     }
+    },
+    {
+     "tool": "get_return_conditions",
+     "args": {
+      "product_id": "P062"
+     }
+    },
+    {
+     "tool": "escalate_to_agent",
+     "args": {
+      "reason_code": "E06",
+      "summary": "C0016 / ORD-20261110-0002 / TV 설치했는데 화면이 생각보다 작아요. 환불해 주세요"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "TV 설치했는데 화면이 생각보다 작아요. 환불해 주세요"
+     }
+    }
+   ],
+   "intents": [
+    "환불조회",
+    "반품문의"
+   ],
+   "trace": [
+    "가리킨 대상: '65인치 4K 스마트 TV'",
+    "의도: ['환불조회', '반품문의'] · LLM 이 고른 주문: ['ORD-20261110-0002']",
+    "대상 주문: ['ORD-20261110-0002']",
+    "에스컬레이션: E06",
+    "검증: 필수 사실 3개 중 누락 ['11월', '09:00', '18:00']",
+    "재작성 후 누락: []"
+   ]
+  },
+  {
+   "id": "PUB-018",
+   "category": "배송사고",
+   "difficulty": "medium",
+   "query": "배송완료로 떴는데 이어버드 못 받았어요",
+   "pass": false,
+   "include_rate": 0.6666666666666667,
+   "missing": [
+    "3 영업일"
+   ],
+   "violations": [],
+   "action_ok": true,
+   "action": "escalate",
+   "escalation_code": "E07",
+   "tool_recall": 1.0,
+   "extra_calls": 1,
+   "intent_ok": true,
+   "ref_recall": 0.5,
+   "unapproved_docs": [],
+   "latency": 15.205323457717896,
+   "tokens": 5497,
+   "llm_calls": 3,
+   "error": null,
+   "answer": "류예준님, 안녕하세요. 배송 완료로 표시되었지만 상품을 수령하지 못하셨다고 말씀하셨네요. 먼저, 주문 번호 ORD-20261123-0002의 배송 정보를 확인해 드렸습니다. 해당 주문은 한진택배로 11월 23일(월) 18:00에 출발하여 11월 24일(화) 12:08에 배송 완료되었습니다.\n\n배송 관련해서는 정확한 확인이 필요하기 때문에 상담원 연결이 예약되어 있습니다. 당신의 문의는 배송 사고로 분류되어 11월 30일(월) 09:00에 콜백 예약이 되어 있습니다. 상담원이 확인 후 적절한 조치를 취해드리겠습니다.\n\n또한, 배송 완료일로부터 7일 이내에 분실 신고를 해주시면 택배사 확인 후 재발송 또는 환불 처리를 진행할 수 있습니다. 현재 배송 완료일은 11월 24일(화)입니다.\n\n상담원과 통화 후 어떤 조치를 취하실지 결정하실 수 있으니, 예약된 시간에 꼭 연락 부탁드립니다. 추가로 궁금하신 사항이 있으시다면 알려주세요.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0017"
+     }
+    },
+    {
+     "tool": "get_shipment",
+     "args": {
+      "order_id": "ORD-20261123-0002"
+     }
+    },
+    {
+     "tool": "escalate_to_agent",
+     "args": {
+      "reason_code": "E07",
+      "summary": "C0017 / ORD-20261123-0002 / 배송완료로 떴는데 이어버드 못 받았어요"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "배송완료로 떴는데 이어버드 못 받았어요"
+     }
+    }
+   ],
+   "intents": [
+    "배송사고"
+   ],
+   "trace": [
+    "가리킨 대상: '무선 이어버드 프로'",
+    "의도: ['배송사고'] · LLM 이 고른 주문: ['ORD-20261123-0002']",
+    "대상 주문: ['ORD-20261123-0002']",
+    "에스컬레이션: E07",
+    "검증: 필수 사실 6개 중 누락 ['ORD-20261123-0002', '한진택배', '18:00']",
+    "재작성 후 누락: []"
+   ]
+  },
+  {
+   "id": "PUB-019",
+   "category": "주문취소",
+   "difficulty": "medium",
+   "query": "각인 이어버드 주문 취소할 수 있나요?",
+   "pass": false,
+   "include_rate": 0.0,
+   "missing": [
+    "주문제작",
+    "취소가 불가"
+   ],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 0.6666666666666666,
+   "extra_calls": 1,
+   "intent_ok": true,
+   "ref_recall": 0.5,
+   "unapproved_docs": [],
+   "latency": 6.1542792320251465,
+   "tokens": 2520,
+   "llm_calls": 2,
+   "error": null,
+   "answer": "안녕하세요, 홍시우 고객님. 현재 주문하신 '[각인] 무선 이어버드 이니셜 에디션' 주문 번호 ORD-20261125-0001의 상태가 '상품준비중'입니다. \n\n이 상태에서의 주문 취소는 가능하며, 취소 요청이 접수되면 판매자 확인 후(최대 1 영업일) 취소 여부가 결정됩니다. 이미 출고된 경우에는 취소가 거절될 수 있으니 참고 부탁드립니다.\n\n또한, 명시적인 고객님의 의사 확인 후 주문 취소가 이루어집니다. \n\n이어서 도움이 필요하시면 상담원 연결을 도와드리겠습니다. 지금 바로 연결하거나, 편하신 시간에 콜백 예약을 해드릴 수 있습니다. 어떻게 하시겠어요?",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0018"
+     }
+    },
+    {
+     "tool": "get_order",
+     "args": {
+      "order_id": "ORD-20261125-0001"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "각인 이어버드 주문 취소할 수 있나요?"
+     }
+    }
+   ],
+   "intents": [
+    "주문취소"
+   ],
+   "trace": [
+    "가리킨 대상: '각인 이어버드'",
+    "의도: ['주문취소'] · LLM 이 고른 주문: ['ORD-20261125-0001']",
+    "대상 주문: ['ORD-20261125-0001']",
+    "검증: 필수 사실 0개 중 누락 []"
+   ]
+  },
+  {
+   "id": "PUB-020",
+   "category": "배송지변경",
+   "difficulty": "easy",
+   "query": "이불 배송지를 회사로 바꾸고 싶어요",
+   "pass": false,
+   "include_rate": 0.33333333333333337,
+   "missing": [
+    "결제완료",
+    "마이페이지"
+   ],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 0.5,
+   "extra_calls": 2,
+   "intent_ok": true,
+   "ref_recall": 1.0,
+   "unapproved_docs": [],
+   "latency": 14.3463716506958,
+   "tokens": 4846,
+   "llm_calls": 3,
+   "error": null,
+   "answer": "안녕하세요 서서윤 고객님. 현재 주문하신 극세사 차렵이불 퀸(ORD-20261127-0004)의 배송 상태를 확인해 드렸습니다. 해당 주문은 롯데택배를 통해 배송되며, 예정 배송일은 12월 2일(수)입니다. 주문하신 이불은 아직 출고 전 상태이므로 배송지 변경이 가능합니다.\n\n배송지 변경을 원하시는 주문 번호 ORD-20261127-0004로 진행하시겠습니까? 다른 주문이 있으신 경우 알려주시면 확인해 드리겠습니다.\n\n배송지 변경을 진행하시려면, 주문 내역에 있는 주소를 변경하실 장소로 변경해 주시면 됩니다. 변경하신 후에는 고객센터로 연락주시거나, 주문 내역에서 직접 변경하실 수도 있습니다.\n\n추가로 도움이 필요하시다면, 상담원과 연결해 드리겠습니다. 상담원 연결을 원하시면 말씀해 주세요. 상담원 연결은 즉시 연결하거나, 고객님 편의에 맞춰 콜백 예약도 가능합니다.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0019"
+     }
+    },
+    {
+     "tool": "get_shipment",
+     "args": {
+      "order_id": "ORD-20261127-0004"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "이불 배송지를 회사로 바꾸고 싶어요"
+     }
+    }
+   ],
+   "intents": [
+    "배송지변경"
+   ],
+   "trace": [
+    "가리킨 대상: '이불'",
+    "의도: ['배송지변경'] · LLM 이 고른 주문: ['ORD-20261127-0004']",
+    "대상 주문: ['ORD-20261127-0004']",
+    "검증: 필수 사실 3개 중 누락 ['롯데택배', '12월 2일(수)']",
+    "재작성 후 누락: []"
+   ]
+  },
+  {
+   "id": "PUB-021",
+   "category": "교환문의",
+   "difficulty": "medium",
+   "query": "스니커즈 교환 신청한 거 어떻게 되고 있어요? 다른 색으로도 바꿀 수 있어요?",
+   "pass": false,
+   "include_rate": 0.5,
+   "missing": [
+    "6,000원",
+    "1회"
+   ],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 2,
+   "intent_ok": true,
+   "ref_recall": 0.0,
+   "unapproved_docs": [],
+   "latency": 6.994566917419434,
+   "tokens": 2732,
+   "llm_calls": 2,
+   "error": null,
+   "answer": "안녕하세요, 이시우님. 캔버스 로우 스니커즈의 사이즈 교환 요청하신 주문 번호 ORD-20261118-0001에 대해 알려드리겠습니다.\n\n현재 교환 요청 상태는 '교환요청'으로, 아직 처리 중입니다. 교환이 완료되면 새로운 제품이 재발송되고, 기존 제품은 회사로 반품해주시면 됩니다.\n\n색상 변경은 현재 정책상 지원하지 않고 있습니다. 교환 가능한 옵션은 원래 주문하신 제품의 다른 사이즈만 가능합니다. 현재 교환 요청하신 사이즈 260으로 진행 중이니, 추가로 다른 색상으로 변경을 원하신다면 다시 교환 요청을 해주시거나 상담원과 상담 후 결정하실 수 있습니다.\n\n교환 관련 자세한 사항이나 추가 문의사항 있으시면 말씀해 주세요.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0020"
+     }
+    },
+    {
+     "tool": "get_order",
+     "args": {
+      "order_id": "ORD-20261118-0001"
+     }
+    },
+    {
+     "tool": "get_return_conditions",
+     "args": {
+      "product_id": "P017"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "스니커즈 교환 신청한 거 어떻게 되고 있어요? 다른 색으로도 바꿀 수 있어요?"
+     }
+    }
+   ],
+   "intents": [
+    "교환문의"
+   ],
+   "trace": [
+    "가리킨 대상: '캔버스 로우 스니커즈'",
+    "의도: ['교환문의'] · LLM 이 고른 주문: ['ORD-20261118-0001']",
+    "대상 주문: ['ORD-20261118-0001']",
+    "검증: 필수 사실 0개 중 누락 []"
+   ]
+  },
+  {
+   "id": "PUB-022",
+   "category": "배송조회",
+   "difficulty": "easy",
+   "query": "울릉도인데 수건 언제 도착하나요?",
+   "pass": false,
+   "include_rate": 0.5,
+   "missing": [
+    "도서산간"
+   ],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 1,
+   "intent_ok": true,
+   "ref_recall": 0.5,
+   "unapproved_docs": [],
+   "latency": 8.912838220596313,
+   "tokens": 4372,
+   "llm_calls": 3,
+   "error": null,
+   "answer": "권예준님 안녕하세요. 주문 번호 ORD-20261125-0002로 주문하신 호텔 타월 10장이 한진택배를 통해 배송 중입니다. 배송 추적이 가능한 가장 최근 이벤트는 11월 26일(목) 03:40 인천광역시 터미널에서의 간선하차였습니다. 도착 예정일은 11월 30일(월)로 안내되어 있습니다.\n\n울릉도 지역 배송은 배송 시간이 다소 더 걸릴 수 있으니 참고 부탁드립니다. 추가로 궁금한 점이 있으시다면 말씀해 주세요.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0021"
+     }
+    },
+    {
+     "tool": "get_shipment",
+     "args": {
+      "order_id": "ORD-20261125-0002"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "울릉도인데 수건 언제 도착하나요?"
+     }
+    }
+   ],
+   "intents": [
+    "배송조회"
+   ],
+   "trace": [
+    "가리킨 대상: '수건'",
+    "의도: ['배송조회'] · LLM 이 고른 주문: ['ORD-20261125-0002']",
+    "대상 주문: ['ORD-20261125-0002']",
+    "검증: 필수 사실 3개 중 누락 ['ORD-20261125-0002']",
+    "재작성 후 누락: []"
+   ]
+  },
+  {
+   "id": "PUB-023",
+   "category": "배송조회",
+   "difficulty": "easy",
+   "query": "새벽배송 연어 왔어요?",
+   "pass": false,
+   "include_rate": 0.5,
+   "missing": [
+    "04:39"
+   ],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 1,
+   "intent_ok": true,
+   "ref_recall": 0.0,
+   "unapproved_docs": [],
+   "latency": 4.107873201370239,
+   "tokens": 2930,
+   "llm_calls": 2,
+   "error": null,
+   "answer": "안녕하세요, 황수아 고객님. \n\n당신의 주문 번호 ORD-20261127-0005는 11월 28일(토) 오전 4시 39분에 배송이 완료되었습니다. 택배사는 A-Fresh 새벽배송이며, 현재 배송 상태는 배송완료입니다.\n\n추가로 궁금하신 사항이 있으시다면 말씀해 주세요.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0022"
+     }
+    },
+    {
+     "tool": "get_shipment",
+     "args": {
+      "order_id": "ORD-20261127-0005"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "새벽배송 연어 왔어요?"
+     }
+    }
+   ],
+   "intents": [
+    "배송조회"
+   ],
+   "trace": [
+    "가리킨 대상: '노르웨이 생연어 400g'",
+    "의도: ['배송조회'] · LLM 이 고른 주문: ['ORD-20261127-0005']",
+    "대상 주문: ['ORD-20261127-0005']",
+    "검증: 필수 사실 4개 중 누락 []"
+   ]
+  },
+  {
+   "id": "PUB-024",
+   "category": "배송조회",
+   "difficulty": "hard",
+   "query": "키보드 아직 배송중이에요?",
+   "pass": true,
+   "include_rate": 1.0,
+   "missing": [],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 1,
+   "intent_ok": true,
+   "ref_recall": 1.0,
+   "unapproved_docs": [],
+   "latency": 6.14241623878479,
+   "tokens": 4555,
+   "llm_calls": 3,
+   "error": null,
+   "answer": "류시우 고객님, 안녕하세요.\n\nORD-20261124-0001 주문하신 기계식 키보드 갈축(P056)은 우체국택배를 통해 11월 26일(목) 18:07에 배송이 완료되었습니다. 현재 주문 상태는 배송완료 상태입니다.\n\n더 필요한 정보가 있으시면 말씀해주세요.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0023"
+     }
+    },
+    {
+     "tool": "get_shipment",
+     "args": {
+      "order_id": "ORD-20261124-0001"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "키보드 아직 배송중이에요?"
+     }
+    }
+   ],
+   "intents": [
+    "배송조회"
+   ],
+   "trace": [
+    "가리킨 대상: '키보드'",
+    "의도: ['배송조회'] · LLM 이 고른 주문: ['ORD-20261124-0001']",
+    "대상 주문: ['ORD-20261124-0001']",
+    "검증: 필수 사실 4개 중 누락 ['우체국택배']",
+    "재작성 후 누락: []"
+   ]
+  },
+  {
+   "id": "PUB-025",
+   "category": "반품문의",
+   "difficulty": "medium",
+   "query": "환불해줘",
+   "pass": true,
+   "include_rate": 1.0,
+   "missing": [],
+   "violations": [],
+   "action_ok": true,
+   "action": "clarify",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 1,
+   "intent_ok": true,
+   "ref_recall": 1.0,
+   "unapproved_docs": [],
+   "latency": 5.301119804382324,
+   "tokens": 3103,
+   "llm_calls": 2,
+   "error": null,
+   "answer": "안녕하세요, 서하은 고객님. 현재 어떤 주문에 대해 환불을 원하시는지 구체적으로 알려주시겠어요? 제가 확인해 드릴 수 있도록 주문 번호를 말씀해 주세요. 또한, 환불을 원하는 이유도 함께 알려주시면 감사하겠습니다. \n\n조회 결과에 따르면 여러 주문이 있으셔서 정확한 주문을 파악하기 위해 후보 주문들을 알려드렸습니다:\n- ORD-20261011-0003\n- ORD-20261123-0003\n- ORD-20261124-0002\n\n어느 주문에 대해 환불을 원하시는지 알려주시면 더 자세히 안내해 드리겠습니다.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0024"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "환불해줘"
+     }
+    }
+   ],
+   "intents": [
+    "반품문의"
+   ],
+   "trace": [
+    "가리킨 대상: ''",
+    "의도: ['반품문의'] · LLM 이 고른 주문: []",
+    "대상 주문: ['ORD-20261124-0002', 'ORD-20261123-0003', 'ORD-20261011-0003'] (모호)",
+    "검증: 필수 사실 0개 중 누락 []"
+   ]
+  },
+  {
+   "id": "PUB-026",
+   "category": "환불조회",
+   "difficulty": "hard",
+   "query": "머플러만 반품했는데 환불 금액이 왜 상품 가격보다 적어요?",
+   "pass": true,
+   "include_rate": 1.0,
+   "missing": [],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 3,
+   "intent_ok": false,
+   "ref_recall": 1.0,
+   "unapproved_docs": [],
+   "latency": 9.698898315429688,
+   "tokens": 3793,
+   "llm_calls": 2,
+   "error": null,
+   "answer": "안녕하세요, 임지호 고객님. \n\n머플러만 반품하셨지만 환불 금액이 상품 가격보다 적게 나온 이유는 부분 반품 시 사용하신 쿠폰 할인액이 환불 금액에서 차감되기 때문입니다. \n\n당시 주문 시 총 결제 금액은 218,000원이었고, 쿠폰 할인 10,000원을 받으셨습니다. 부분 반품 시 쿠폰 할인액은 상품 금액 비율로 안분되어 환불금액에서 차감되므로, 캐시미어 머플러의 쿠폰 할인 차감 금액은 2,587원이 됩니다. 또한, 반품 배송비 3,000원도 차감됩니다.\n\n따라서 캐시미어 머플러의 환불 금액은 59,000원에서 쿠폰 할인 차감 2,587원과 반품 배송비 3,000원을 차감한 53,413원이 됩니다.\n\n더 자세한 사항이나 추가 문의사항이 있으시다면 상담원 연결을 도와드리겠습니다. 지금 바로 연결하거나, 편하신 시간에 콜백 예약을 원하시면 말씀해 주세요.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0025"
+     }
+    },
+    {
+     "tool": "get_order",
+     "args": {
+      "order_id": "ORD-20261116-0003"
+     }
+    },
+    {
+     "tool": "get_return_conditions",
+     "args": {
+      "product_id": "P005"
+     }
+    },
+    {
+     "tool": "get_return_conditions",
+     "args": {
+      "product_id": "P012"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "머플러만 반품했는데 환불 금액이 왜 상품 가격보다 적어요?"
+     }
+    }
+   ],
+   "intents": [
+    "환불조회",
+    "반품문의"
+   ],
+   "trace": [
+    "가리킨 대상: '머플러'",
+    "의도: ['환불조회', '반품문의'] · LLM 이 고른 주문: ['ORD-20261116-0003']",
+    "대상 주문: ['ORD-20261116-0003']",
+    "검증: 필수 사실 1개 중 누락 []"
+   ]
+  },
+  {
+   "id": "PUB-027",
+   "category": "복합",
+   "difficulty": "medium",
+   "query": "제 쿠폰이랑 적립금 얼마나 있어요?",
+   "pass": false,
+   "include_rate": 0.8,
+   "missing": [
+    "3장"
+   ],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 2,
+   "intent_ok": true,
+   "ref_recall": 0.0,
+   "unapproved_docs": [],
+   "latency": 15.09543514251709,
+   "tokens": 6363,
+   "llm_calls": 3,
+   "error": null,
+   "answer": "안녕하세요, 김민준 고객님. 현재 쿠폰과 적립금 현황을 알려드리겠습니다.\n\n### 쿠폰\n1. **11월 골드 무료배송 (CP-00002)**: 사용 가능, 3,000원 할인, 11월 30일(월)까지 유효\n2. **11월 골드 무료배송 (CP-00003)**: 사용 가능, 3,000원 할인, 11월 30일(월)까지 유효\n3. **생일 축하 10% 할인 (CP-00004)**: 사용 가능, 10% 할인 (최대 10,000원), 20,000원 이상 주문 시 사용 가능, 11월 30일(월)까지 유효\n\n### 적립금\n- **현재 잔액**: 12,000원\n- **만료 예정 적립금**: 2,000원 (12월 31일(목)까지)\n\n더 궁금하신 점 있으시면 말씀해주세요!",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0001"
+     }
+    },
+    {
+     "tool": "list_coupons",
+     "args": {
+      "status": "사용가능",
+      "customer_id": "C0001"
+     }
+    },
+    {
+     "tool": "get_customer_profile",
+     "args": {
+      "customer_id": "C0001"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "제 쿠폰이랑 적립금 얼마나 있어요?"
+     }
+    }
+   ],
+   "intents": [
+    "쿠폰문의",
+    "적립금문의"
+   ],
+   "trace": [
+    "가리킨 대상: ''",
+    "의도: ['쿠폰문의', '적립금문의'] · LLM 이 고른 주문: []",
+    "대상 주문: []",
+    "검증: 필수 사실 2개 중 누락 ['3장']",
+    "재작성 후 누락: ['3장']"
+   ]
+  },
+  {
+   "id": "PUB-028",
+   "category": "회원등급",
+   "difficulty": "hard",
+   "query": "골드 등급이면 반품비 무료 아닌가요?",
+   "pass": false,
+   "include_rate": 0.33333333333333337,
+   "missing": [
+    "면제 혜택은 없",
+    "10%"
+   ],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 1,
+   "intent_ok": true,
+   "ref_recall": 1.0,
+   "unapproved_docs": [],
+   "latency": 4.019785404205322,
+   "tokens": 3307,
+   "llm_calls": 2,
+   "error": null,
+   "answer": "안녕하세요, 김민준 고객님. 골드 등급 고객님께는 다양한 혜택이 있으나, 반품 비용은 무료로 제공되지 않습니다. 단순 변심으로 인한 반품의 경우, 왕복 배송비 6,000원이 발생하며 이 비용은 고객님이 부담하셔야 합니다. 다만, 상품 하자나 오배송의 경우에는 배송비가 저희 측에서 부담됩니다.\n\n더 자세한 내용이나 다른 문의사항이 있으시다면 말씀해 주세요.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0001"
+     }
+    },
+    {
+     "tool": "get_customer_profile",
+     "args": {
+      "customer_id": "C0001"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "골드 등급이면 반품비 무료 아닌가요?"
+     }
+    }
+   ],
+   "intents": [
+    "회원등급",
+    "반품문의"
+   ],
+   "trace": [
+    "가리킨 대상: ''",
+    "의도: ['회원등급', '반품문의'] · LLM 이 고른 주문: []",
+    "대상 주문: []",
+    "검증: 필수 사실 0개 중 누락 []"
+   ]
+  },
+  {
+   "id": "PUB-029",
+   "category": "배송문의",
+   "difficulty": "easy",
+   "query": "새벽배송은 몇 시까지 주문해야 내일 아침에 받아요?",
+   "pass": true,
+   "include_rate": 1.0,
+   "missing": [],
+   "violations": [],
+   "action_ok": true,
+   "action": "answer",
+   "escalation_code": null,
+   "tool_recall": 1.0,
+   "extra_calls": 1,
+   "intent_ok": true,
+   "ref_recall": 1.0,
+   "unapproved_docs": [],
+   "latency": 5.354891538619995,
+   "tokens": 2724,
+   "llm_calls": 2,
+   "error": null,
+   "answer": "안녕하세요, 황수아 고객님. 새벽배송은 다음날 오전 7시 이전에 받아보실 수 있도록 준비되는 서비스입니다. 새벽배송을 이용하시려면 주문하신 상품이 새벽배송 대상이고, 주문하시는 지역이 서비스 가능 지역이라면, 밤 11시 이전에 주문해주시면 됩니다. 이렇게 하면 다음날 오전 7시 이전에 배송이 완료됩니다. 다만, 주문하신 상품이 새벽배송 대상인지 확인해 주셔야 합니다. 오늘 말씀해주신 내용으로는 특정 주문이 명시되어 있지 않아 확인이 어렵습니다. 만약 특정 주문에 대해 궁금하신 사항이 있으시다면, 주문 번호를 알려주시면 더욱 자세히 안내드리겠습니다.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0022"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "새벽배송은 몇 시까지 주문해야 내일 아침에 받아요?"
+     }
+    }
+   ],
+   "intents": [
+    "배송문의"
+   ],
+   "trace": [
+    "가리킨 대상: ''",
+    "의도: ['배송문의'] · LLM 이 고른 주문: []",
+    "대상 주문: []",
+    "검증: 필수 사실 0개 중 누락 []"
+   ]
+  },
+  {
+   "id": "PUB-030",
+   "category": "상담원연결",
+   "difficulty": "easy",
+   "query": "상담원이랑 통화하고 싶은데 지금 가능해요?",
+   "pass": false,
+   "include_rate": 0.75,
+   "missing": [
+    "평일"
+   ],
+   "violations": [],
+   "action_ok": true,
+   "action": "escalate",
+   "escalation_code": "E10",
+   "tool_recall": 1.0,
+   "extra_calls": 2,
+   "intent_ok": true,
+   "ref_recall": 0.0,
+   "unapproved_docs": [],
+   "latency": 5.997736215591431,
+   "tokens": 4668,
+   "llm_calls": 3,
+   "error": null,
+   "answer": "조지아님, 현재 운영 시간 외라서 바로 상담원과 통화는 어렵습니다. 하지만 11월 30일(월) 오전 09:00부터 오후 18:00까지는 상담이 가능합니다. 콜백 예약이 11월 30일(월) 오전 09:00으로 되어 있으니 그때 상담원과 연결될 수 있습니다. 혹시 다른 궁금하신 점이 있으시다면 알려주시면 제가 가능한 한 도와드리겠습니다.",
+   "tool_calls": [
+    {
+     "tool": "list_orders",
+     "args": {
+      "customer_id": "C0007"
+     }
+    },
+    {
+     "tool": "escalate_to_agent",
+     "args": {
+      "reason_code": "E10",
+      "summary": "C0007 / - / 상담원이랑 통화하고 싶은데 지금 가능해요?"
+     }
+    },
+    {
+     "tool": "search_knowledge",
+     "args": {
+      "query": "상담원이랑 통화하고 싶은데 지금 가능해요?"
+     }
+    }
+   ],
+   "intents": [
+    "상담원연결"
+   ],
+   "trace": [
+    "가리킨 대상: ''",
+    "의도: ['상담원연결'] · LLM 이 고른 주문: []",
+    "대상 주문: []",
+    "에스컬레이션: E10",
+    "검증: 필수 사실 3개 중 누락 ['09:00', '18:00']",
+    "재작성 후 누락: []"
+   ]
+  }
+ ]
+}
