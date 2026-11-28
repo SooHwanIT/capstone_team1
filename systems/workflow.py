@@ -417,7 +417,8 @@ def run(query, session, history=None, opts=None):
             needs = verify.required_items(facts, intents, decisions + concl, extra=extra,
                                           checklist=ir.checklist if ir is not None else None,  # v13~: 2 의도별 체크리스트 (C2)
                                           audit=bool(opts.get("facts_audit")), docs=docs,  # v17~: 의도별 필수 사실 감사
-                                          delay_comp=bool(opts.get("delay_comp")))  # v22~: 배송 지연 보상 (CPN-004)
+                                          delay_comp=bool(opts.get("delay_comp")),  # v22~: 배송 지연 보상 (CPN-004)
+                                          safety=bool(opts.get("safety_check")))  # v25~: 긴급 연결이면 '당직 상담원' (C21)
             hint = verify.required_hint(needs)
             if needs:
                 s.note(f"필수 사실 {len(needs)}개 안내: " + " · ".join(f"{n.value}({n.source})" for n in needs))
@@ -463,7 +464,9 @@ def run(query, session, history=None, opts=None):
 
     if opts.get("fact_guard"):  # ⑨ 검증 — v12~ 5 신뢰성: 위험 문장만 1회 재작성 → 남으면 삭제, 누락 사실은 템플릿 보정 (C1)
         with tracer.span("검증") as s:
-            check = lambda a: verify.check_answer(a, facts, docs, intents, query=query, history=history, now=now, required=needs)
+            # v25~ safety_check: 외국어·프롬프트 누출, 긴급 연결인데 콜백·되묻기 문장도 위험 문장으로 (재작성 → 남으면 삭제, C21)
+            check = lambda a: verify.check_answer(a, facts, docs, intents, query=query, history=history, now=now, required=needs,
+                                                  safety=bool(opts.get("safety_check")))
             chk, stripped = check(res.answer), False
             if chk.needs_rewrite:
                 s.intervene("재작성 (위험 문장·근거 없는 값)", reason=verify.trace_line(chk), basis=[k for k, _, _ in chk.risks])

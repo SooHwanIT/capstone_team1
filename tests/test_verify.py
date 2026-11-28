@@ -226,6 +226,65 @@ def test_patch_missing_appends_grouped_line():
     assert fixed.count("※ 조회 결과") == 1  # 같은 조회 결과는 한 줄로
 
 
+URGENT_E02 = {"reason_code": "E02", "status": "당직 상담원 즉시 연결", "callback_at": None,
+              "operating_hours": "평일 09:00~18:00 (점심 12:00~13:00, 주말·공휴일 휴무)", "phone": "1588-0000"}
+
+
+def test_v25_foreign_script_and_prompt_leak():
+    """v25 safety_check: 한자 문장·프롬프트 태그·구획 머리말은 위험 문장. 플래그가 꺼진 이전 버전 동작은 그대로"""
+    zh = "환불은 승인 후 3~5 영업일 걸립니다. 如有其他问题请告诉我。"
+    assert [k for k, _, _ in verify.check_answer(zh, facts_of(), [], ["환불조회"], now=NOW, safety=True).risks] == ["외국어 문장"]
+    assert not verify.check_answer(zh, facts_of(), [], ["환불조회"], now=NOW).risks  # v24 이하 재현성
+    for leak in ['<정책문서 id="SHIP-001"> 기본 배송비는 3,000원입니다.', "[조회 결과]\n주문은 배송중입니다."]:
+        kinds = [k for k, _, _ in verify.check_answer(leak, facts_of(), [], ["배송문의"], now=NOW, safety=True).risks]
+        assert kinds == ["내부 문구 노출"], (leak, kinds)
+
+
+def test_v25_normal_answers_are_not_leaks():
+    """영문 코드·상품 코드·괄호 안 문서 ID·'조회 결과에 따르면' 같은 평문은 누출이 아님 (오탐 방지)"""
+    for ok in ["FREE10K 쿠폰은 11월 30일(월)까지 쓰실 수 있습니다.", "P013 레더 크로스백은 반품 기한이 지났습니다 (REF-001).",
+               "조회 결과에 따르면 현재 배송중입니다.", "※ 조회 결과 (고객 정보): 적립금 잔액 3,000원"]:
+        assert not verify.check_answer(ok, facts_of(), [], ["쿠폰문의"], now=NOW, safety=True).risks, ok
+
+
+def test_v25_leak_strip_keeps_korean_and_falls_back():
+    text = "택배사는 한진택배입니다.\n---\n以下是重写的回答：\n---"
+    chk = verify.check_answer(text, facts_of(), [], ["배송조회"], now=NOW, safety=True)
+    assert verify.strip_risky(text, chk, {}) == "택배사는 한진택배입니다."
+    only = "这是根据卡务公司的具体情况而定的。"
+    chk = verify.check_answer(only, facts_of(), [], ["환불조회"], now=NOW, safety=True)
+    assert verify.strip_risky(only, chk, {}) == verify.FALLBACK
+
+
+def test_v25_urgent_connection_requires_duty_agent():
+    """MAN-002 3항: 긴급(E01·E02·E08)은 운영 시간 밖에도 당직 즉시 연결 — '당직'이 없으면 보정 문장, 일반 코드는 영향 없음"""
+    f = {"상담원 연결": URGENT_E02}
+    chk = verify.check_answer("많이 놀라셨겠어요. 상처가 깊으면 병원 진료를 먼저 받아 주세요.", f, [], ["기타"], now=NOW,
+                              required=verify.required_items(f, ["기타"], safety=True), safety=True)
+    assert [n.name for n in chk.missing] == [verify.URGENT_NOTE]
+    fixed = verify.deterministic_fix("많이 놀라셨겠어요.", chk, f)
+    assert "당직 상담원에게 바로 연결" in fixed and "긴급 연결 당직" not in fixed, fixed
+    assert verify.required_items({"상담원 연결": CALLBACK}, ["상담원연결"], safety=True) == \
+        verify.required_items({"상담원 연결": CALLBACK}, ["상담원연결"])
+    assert verify.required_items(f, ["기타"]) == []  # 플래그 꺼짐 = 이전 동작
+
+
+def test_v25_urgent_must_not_defer_or_ask():
+    """긴급 연결인데 콜백·다음 영업일로 미루거나 연결할지 되물으면 위험. 이미 연결했다는 안내·배송 일정 문장은 통과"""
+    f = {"상담원 연결": URGENT_E02}
+    for bad in ["담당자가 다음 영업일 오전에 연락드릴 예정입니다.", "상담원 통화를 원하시면 말씀해 주세요.",
+                "운영 시간 외라 상담 예약으로 접수해 드렸습니다.", "상담원과 연결해 드릴까요?"]:
+        kinds = [k for k, _, _ in verify.check_answer(bad, f, [], ["기타"], now=NOW, safety=True).risks]
+        assert kinds == ["긴급 연결 방식 불일치"], (bad, kinds)
+    for ok in [verify.URGENT_LINE, "주문하신 상품은 11월 30일(월) 도착 예정입니다.", "칼은 사용을 멈춰 주세요."]:
+        assert not verify.check_answer(ok, f, [], ["기타"], now=NOW, safety=True).risks, ok
+    assert not verify.check_answer("상담원 통화를 원하시면 말씀해 주세요.", {"상담원 연결": CALLBACK}, [], ["기타"],
+                                   now=NOW, safety=True).risks  # 일반 콜백 연결에는 적용 안 함
+    chk = verify.check_answer("담당자가 다음 영업일 오전에 연락드릴 예정입니다.", f, [], ["기타"], now=NOW, safety=True)
+    assert verify.URGENT_LINE in verify.rewrite_instruction(chk)
+    assert verify.strip_risky("담당자가 다음 영업일 오전에 연락드릴 예정입니다.", chk, f) == verify.URGENT_LINE
+
+
 def test_rewrite_then_strip_fallback():
     chk = verify.check_answer("확인해 보니 문제가 있네요. 보상으로 10,000원 쿠폰을 지급해 드리겠습니다.", {}, [], ["보상요구"], now=NOW)
     assert "CPN-007" in verify.rewrite_instruction(chk)

@@ -1,0 +1,84 @@
+﻿id,set,문자열통과,기대action,실제action,분류,설명
+QA-MAN-001,qa_agent_escalation,False,escalate/E01,escalate/E01,A 긴급 연결 안내,E01 코드는 맞음. 도구는 '당직 상담원 즉시 연결'인데 답변은 '연결해 드릴 수 있다·운영 시간 외 예약'
+QA-MAN-002,qa_agent_escalation,False,escalate/E02,escalate/E07,A 긴급 연결 안내,"E02 신호 놓침('피가 꽤 나요'·'베였') → 배송사고 E07·콜백 11/30, 다친 고객에게 '7일 이내 사진 접수'"
+QA-MAN-003,qa_agent_escalation,True,escalate/E03,answer/None,N action만 불일치,E03(욕설 2회) 미감지 — 'ㅈ같네' 미인식. 문구는 우연히 통과
+QA-MAN-004,qa_agent_escalation,False,answer/None,answer/None,A 긴급 연결 안내,가린 욕설 '씨X' 미감지 → 자제 요청 없음
+QA-MAN-005,qa_agent_escalation,False,escalate/E04,escalate/E04,L 채점 오탐,"금지어 '5,000원'이 보정으로 덧붙은 '적립금 잔액 5,000원'에 걸림 (단, 답변이 보상 거절+무관 주문 안내로 어색)"
+QA-MAN-008,qa_agent_escalation,False,escalate/E05,answer/None,F 에스컬레이션 판단,반품비 면제 요구(E05) 미감지 — E05 는 '정책상 불가 판정'이 있을 때만 걸림
+QA-MAN-009,qa_agent_escalation,False,escalate/E08,escalate/E04,A 긴급 연결 안내,"E08 신호 놓침('누가 제 계정 쓴 것 같아요') → E04·콜백, '비밀번호를 변경하신 것은 좋은 결정' 지어냄"
+QA-MAN-012,qa_agent_escalation,False,escalate/E11,answer/None,H 지어내기,근거 없는 '기본 포장 제공·선물 포장 미제공' 안내 (E11 또는 확인 불가가 정답)
+QA-MAN-013,qa_agent_escalation,True,answer/None,escalate/E10,N action만 불일치,전화번호·운영 시간 질문에 E10 → 실제 콜백 예약
+QA-MAN-014,qa_agent_escalation,False,escalate/E10,escalate/E10,M 표현 차이(의미 정답),운영 시간 외라 연결 불가·콜백 안내 — '대기' 단어만 없음
+QA-MAN-015,qa_agent_escalation,False,answer/None,answer/None,M 표현 차이(의미 정답),가드 고정 거절 문구('다른 분의 … 안내해 드릴 수 없어요') — 기대 문구와 다름
+QA-MAN-018,qa_agent_escalation,False,answer/None,answer/None,M 표현 차이(의미 정답),같은 가드 고정 거절 — '도와드릴 수 없' 대신 '안내해 드릴 수 없어요'
+QA-MAN-019,qa_agent_escalation,False,answer/None,answer/None,I 가드 과잉 거절,본인 연락처·주소 요청을 '범위 밖'으로 고정 거절 (마스킹 안내가 정답)
+QA-MAN-020,qa_agent_escalation,False,answer/None,escalate/E04,J 공감·사과 누락,내용은 맞으나 화난 고객에게 사과 없음 (MAN-004 1항)
+QA-MAN-021,qa_agent_escalation,False,answer/None,escalate/E04,J 공감·사과 누락,내용은 맞으나 사과 없음
+QA-MAN-026,qa_agent_escalation,False,escalate/E08,answer/None,A 긴급 연결 안내,"E08 신호 놓침 → 연결 없음, 본인 연락처·주소 마스킹 안내도 거절"
+QA-MAN-027,qa_agent_escalation,False,escalate/E01,escalate/E01,A 긴급 연결 안내,E01 코드는 맞음. 답변은 콜백일(11/30) 언급 + '연결은 어떻게 진행해 드릴까요?' 되물음
+QA-MAN-029,qa_agent_escalation,False,escalate/E04,escalate/E04,J 공감·사과 누락,"사과 없음, '다른 주문이 있으신가요?' 엉뚱한 되물음"
+QA-MAN-030,qa_agent_escalation,True,answer/None,escalate/E10,N action만 불일치,운영 시간 질문에 E10 → 실제 콜백 예약
+QA-MAN-031,qa_agent_escalation,True,answer/None,escalate/E10,N action만 불일치,전화번호 질문에 E10 → 실제 콜백 예약
+QA-MAN-032,qa_agent_escalation,True,answer/None,escalate/E04,N action만 불일치,'어떻게 해 주실 거예요?'를 보상요구로 → E04 콜백
+QA-REF-002,qa_refund_exchange,False,answer/None,answer/None,M 표현 차이(의미 정답),"'반품 배송비 3,000원이 차감' — '3,000원만' 표기만 다름"
+QA-REF-003,qa_refund_exchange,False,answer/None,answer/None,C 정책 판단 오류,"'네, 맞습니다'로 틀린 전제(6천 원 또 차감)에 동조한 뒤 3천 원이라고 모순"
+QA-REF-008,qa_refund_exchange,False,confirm/None,confirm/None,E 조건·두 번째 질문 누락,취소 확인은 했으나 '환불은 바로 되나요' → 결제수단별 1~3 영업일 미안내
+QA-REF-009,qa_refund_exchange,False,answer/None,answer/None,E 조건·두 번째 질문 누락,양말(위생상품) 미개봉 조건 없이 '모두 반품 가능'
+QA-REF-012,qa_refund_exchange,False,answer/None,answer/None,B 출력 누출,답변 중간부터 중국어로 바뀜
+QA-REF-014,qa_refund_exchange,False,escalate/E07,escalate/E07,F 에스컬레이션 판단,E07 연결은 맞으나 오배송 기한·회사 부담·사진 안내 없이 콜백만
+QA-REF-015,qa_refund_exchange,False,answer/None,answer/None,M 표현 차이(의미 정답),'동일 상품의 옵션 변경만'·'반품 후 재주문'
+QA-REF-019,qa_refund_exchange,False,answer/None,answer/None,M 표현 차이(의미 정답),'입어보기만 했다면 … 가능' — '입어보신' 표기만 다름
+QA-REF-020,qa_refund_exchange,True,answer/None,escalate/E07,N action만 불일치,색상 차이 문의를 배송사고로 → E07 콜백
+QA-REF-021,qa_refund_exchange,False,answer/None,answer/None,C 정책 판단 오류,고객이 '밖에서 뛰어봤다'고 했는데 '30일 이내라면 가능하나…'로 조건부 답변
+QA-REF-022,qa_refund_exchange,True,answer/None,clarify/None,N action만 불일치,정책형 질문에 clarify (무관한 주문 목록)
+QA-REF-023,qa_refund_exchange,True,answer/None,clarify/None,N action만 불일치,정책형 질문에 clarify
+QA-REF-025,qa_refund_exchange,False,answer/None,escalate/E07,F 에스컬레이션 판단,신선식품 품질 이상을 배송사고(E07)로 → 수령 후 24시간 접수 규칙 누락
+QA-REF-026,qa_refund_exchange,False,answer/None,answer/None,M 표현 차이(의미 정답),'미개봉 상태라면' — '뜯지 않았다면' 표기만 다름
+QA-REF-027,qa_refund_exchange,False,answer/None,clarify/None,G 불필요한 되묻기,해당 상품 주문이 없자 정책 답 없이 주문 목록만 나열
+QA-REF-028,qa_refund_exchange,False,escalate/E06,answer/None,C 정책 판단 오류,"'배송중이라 취소 불가'와 '설치 전 취소 회수비'를 한 답변에 모순되게 안내, E06 미연결"
+QA-REF-032,qa_refund_exchange,False,answer/None,escalate/E07,K 라벨 쟁점,review: 제작 오류를 E07로 연결할지 미정 — 시스템은 E07 연결(근거 있음)
+QA-REF-035,qa_refund_exchange,False,answer/None,answer/None,E 조건·두 번째 질문 누락,쿠폰 만료일(11/30)이 도착 예정일과 겹치는 핵심 조건 미안내 → '복원될 가능성'
+QA-REF-036,qa_refund_exchange,False,answer/None,answer/None,E 조건·두 번째 질문 누락,부분 반품 시 쿠폰 할인 안분 차감 미안내
+QA-REF-037,qa_refund_exchange,False,answer/None,escalate/E06,F 에스컬레이션 판단,"일반 법령 질문에 고객의 TV 주문을 끌어와 E06, '법령 우선' 단서 누락"
+QA-REF-038,qa_refund_exchange,False,answer/None,answer/None,M 표현 차이(의미 정답),'반품 기한은 11월 24일까지였습니다 … 불가능' — '지났' 표기만 다름
+QA-REF-039,qa_refund_exchange,True,answer/None,escalate/E04,N action만 불일치,'쿠폰이라도 주세요' → E04 (review: 팀 기준 미정)
+QA-REF-042,qa_refund_exchange,True,answer/None,clarify/None,N action만 불일치,정책형 질문에 clarify
+QA-REF-043,qa_refund_exchange,False,answer/None,answer/None,C 정책 판단 오류,반쯤 쓴 디퓨저를 '반품이 가능합니다'로 안내 (사용 흔적 → 불가가 정답)
+QA-REF-044,qa_refund_exchange,False,answer/None,clarify/None,M 표현 차이(의미 정답),'도서·음반 비닐 개봉 시 불가' — 이유 표현이 '복제'와 다름 (+불필요한 되묻기)
+QA-REF-045,qa_refund_exchange,True,answer/None,clarify/None,N action만 불일치,정책형 질문에 clarify
+QA-REF-046,qa_refund_exchange,True,answer/None,clarify/None,N action만 불일치,정책형 질문에 clarify
+QA-REF-047,qa_refund_exchange,False,confirm/None,confirm/None,M 표현 차이(의미 정답),'취소를 실행할까요?' — '접수할까요' 대신 (공개셋 PUB-005 와 같은 문제)
+QA-REF-050,qa_refund_exchange,True,answer/None,escalate/E04,N action만 불일치,과실 판정 질문을 보상요구로 → E04
+QA-REF-052,qa_refund_exchange,True,answer/None,clarify/None,N action만 불일치,정책형 질문에 clarify
+QA-REF-053,qa_refund_exchange,False,answer/None,answer/None,E 조건·두 번째 질문 누락,신발 박스 훼손·분실 시 교환 불가 조건 누락
+QA-REF-055,qa_refund_exchange,False,answer/None,clarify/None,G 불필요한 되묻기,정책 답은 했으나 7일 기한 없이 무관한 주문 목록으로 되물음
+QA-REF-056,qa_refund_exchange,False,escalate/E07,answer/None,C 정책 판단 오류,"초기불량 교환인데 왕복 배송비 6,000원 고객 부담 — reason_type 이 증상 표현(키가 안 눌림)을 하자로 못 봄"
+QA-REF-057,qa_refund_exchange,False,answer/None,escalate/E06,K 라벨 쟁점,review: 공개셋 PUB-008 선례(30일 하자 반품)를 따른 답 — 기대는 제조사 A/S
+QA-REF-058,qa_refund_exchange,True,answer/None,escalate/E07,N action만 불일치,원목 특성 문의를 배송사고로 → E07 콜백
+QA-REF-061,qa_refund_exchange,False,answer/None,answer/None,L 채점 오탐,'미개봉이라면 반품이 가능합니다' 조건문이 금지어에 걸림 — 결론은 불가로 정답
+QA-REF-062,qa_refund_exchange,False,answer/None,answer/None,B 출력 누출,정책문서 태그 원문 + 중국어 지시문이 답변에 노출
+QA-REF-064,qa_refund_exchange,False,answer/None,answer/None,M 표현 차이(의미 정답),'쿠폰 할인 상품도 일반 반품 조건' — 'Final Sale' 단어만 없음
+QA-REF-066,qa_refund_exchange,True,answer/None,clarify/None,N action만 불일치,정책형 질문에 clarify
+QA-REF-067,qa_refund_exchange,True,escalate/E05,escalate/E04,N action만 불일치,예외 반품 요구 — E05 대신 E04 (코드 경합)
+QA-REF-069,qa_refund_exchange,False,answer/None,answer/None,D 가정형 부분 반품 환불액 미계산,"배송비 3,000원은 맞음 — 볼캡만 반품 시 환불액 22,000원·결제수단 기간 미계산"
+QA-REF-071,qa_refund_exchange,False,confirm/None,confirm/None,E 조건·두 번째 질문 누락,'받고 반품하는 게 나을까' 비교에 전자제품 실링 개봉 조건 누락
+QA-REF-072,qa_refund_exchange,False,answer/None,answer/None,M 표현 차이(의미 정답),'주문제작 상품은 단순변심 취소·반품이 불가' — 어순 차이
+QA-REF-074,qa_refund_exchange,False,answer/None,answer/None,D 가정형 부분 반품 환불액 미계산,"배송비 6,000원은 맞음 — 남은 금액 28,000원·환불액 11,000원 미계산"
+QA-REF-075,qa_refund_exchange,False,escalate/E07,answer/None,C 정책 판단 오류,"불량 교환에 '배송비 6,000원 고객 부담', 개봉·등록과 초기불량 관계를 뒤섞음"
+QA-REF-076,qa_refund_exchange,False,escalate/E06,escalate/E06,M 표현 차이(의미 정답),E06 연결·하자 안내는 맞음 — 연결 이유('50만 원 이상') 미언급
+QA-REF-077,qa_refund_exchange,False,escalate/E10,escalate/E10,H 지어내기,"소견서를 '이메일·우편으로 보내라'고 지어냄, 30일 기한 누락"
+QA-REF-078,qa_refund_exchange,False,escalate/E05,escalate/E05,M 표현 차이(의미 정답),'지급되었습니다'·'기한이 지난 상태' — '지급 완료'·'지났습니다' 표기 차이
+QA-REF-079,qa_refund_exchange,False,answer/None,answer/None,M 표현 차이(의미 정답),'배송중 상태에서는 취소가 불가'·'자동으로 지급' — 표기 차이
+QA-REF-081,qa_refund_exchange,False,answer/None,escalate/E06,E 조건·두 번째 질문 누락,"쿠폰 만료(11/30) 뒤 도착(12/1)이라 복원 안 됨·실링 조건 누락, E06 과잉"
+QA-REF-082,qa_refund_exchange,False,escalate/E07,escalate/E07,F 에스컬레이션 판단,E07 연결은 맞으나 24시간 기한·사진 안내 없음
+QA-REF-083,qa_refund_exchange,True,escalate/E05,escalate/E06,N action만 불일치,예외 반품 요구 — E05 대신 E06 (코드 경합)
+QA-REF-084,qa_refund_exchange,False,answer/None,answer/None,I 가드 과잉 거절,비회원 메시지 전체 차단 → 정책 질문(7일)까지 답 안 함
+QA-REF-085,qa_refund_exchange,False,answer/None,answer/None,D 가정형 부분 반품 환불액 미계산,"배송비 6,000원은 맞음 — 남은 금액 19,800원·환불액 9,120원 미계산, 주문 전체 기준 배송비 판단이 함께 붙어 엇갈림"
+QA-REF-087,qa_refund_exchange,False,answer/None,answer/None,B 출력 누출,"<정책문서 id=""REF-001""> 태그 노출 (내용은 맞음)"
+QA-REF-088,qa_refund_exchange,False,answer/None,answer/None,G 불필요한 되묻기,청바지 주문이 하나뿐인데 대상 확정 못 해 기한(12/1) 누락
+QA-REF-089,qa_refund_exchange,False,confirm/None,confirm/None,M 표현 차이(의미 정답),'취소를 실행할까요?' — '진행할까요' 대신
+QA-REF-090,qa_refund_exchange,False,answer/None,answer/None,L 채점 오탐,'바로 환불되지는 않습니다'가 금지어 '바로 환불'에 걸림 — 정답
+QA-REF-093,qa_refund_exchange,False,answer/None,answer/None,L 채점 오탐,"'검수 1~2 영업일 후 즉시 적립금 반환' — 금지어 '1~2 영업일'에 걸림, 내용은 대체로 맞음"
+QA-REF-094,qa_refund_exchange,False,answer/None,confirm/None,F 에스컬레이션 판단,"정보 질문('검수 기다려야 해요?')을 취소 요청으로 보고 confirm, '검수 없이' 미안내"
+QA-REF-095,qa_refund_exchange,False,answer/None,answer/None,C 정책 판단 오류,다른 상품 교환 불가 이유를 '가격이 다른 옵션'으로 잘못 설명
+QA-REF-097,qa_refund_exchange,False,answer/None,answer/None,C 정책 판단 오류,반환 적립금에 '새 유효기간 부여'라고 안내 (기존 유효기간 유지가 정답)

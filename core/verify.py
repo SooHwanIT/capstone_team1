@@ -191,12 +191,16 @@ class Need(NamedTuple):
     source: str = "조회"  # 조회 / 규칙(4번) / 체크리스트(2번)
 
 
-def required_items(facts, intents, decisions=None, checklist=None, extra=None, audit=False, docs=None, delay_comp=False):
+def required_items(facts, intents, decisions=None, checklist=None, extra=None, audit=False, docs=None, delay_comp=False,
+                   safety=False):
     """필수 사실의 단일 출처 (조정기록 C2) → [Need]
     ① 조회 결과(이 모듈 규칙) ② 4번 규칙 판단 Decision.required() ③ 2번 의도별 체크리스트(core.intent.checklist)
     ④ 3번 연동 LiveFacts.required(intents) (표기 문자열 — 캐시와 다른 현재 상태·참고 주문 배송완료일·도서산간) 를 합친다.
-    같은 표기가 다른 출처에서 또 나오면 한 번만 (보정 줄 중복 방지)"""
+    같은 표기가 다른 출처에서 또 나오면 한 번만 (보정 줄 중복 방지)
+    safety: v25 safety_check — 긴급(E01·E02·E08) 연결이면 '당직 상담원 즉시 연결'도 필수 사실 (MAN-002 3항, 조정기록 C21)"""
     items = _fact_items(facts, intents)
+    if safety:
+        items += urgent_items(facts)
     if audit:  # v17 facts_audit: 의도별 필수 사실 감사(05 제안서 v17 절)로 찾은 빠진 항목
         items += [Need(k, name, v, alts, source="감사") for k, name, v, alts in _audit_items(facts, intents, docs) if v]
     if delay_comp:  # v22 delay_comp: 배송 지연 보상 (CPN-004) — 데이터·정책 원문에 있는 것만
@@ -482,6 +486,21 @@ def delay_comp_items(facts, intents):
 
 
 SECURITY_NOTE = "보안 안내"
+URGENT_NOTE = "긴급 연결"  # v25: 긴급 코드 연결 결과(status '당직 상담원 즉시 연결')를 답변에 그대로 전달
+URGENT_LINE = "긴급한 사안이라 운영 시간과 관계없이 당직 상담원에게 바로 연결해 드리겠습니다."
+
+
+def urgent_connection(facts):
+    """긴급 코드(E01·E02·E08)로 연결됐는가 — 도구 결과의 코드·상태로만 판단 (core.tools.agent_availability)"""
+    e = (facts or {}).get("상담원 연결")
+    return isinstance(e, dict) and "error" not in e and e.get("reason_code") in URGENT and "당직" in (e.get("status") or "")
+
+
+def urgent_items(facts):
+    """v25: 긴급 연결이면 '당직 상담원' 안내가 필수 — 이 표기가 없으면 콜백·선택 질문으로 읽힐 수 있음 (MAN-002 3항)"""
+    return [Need("상담원 연결", URGENT_NOTE, "당직 상담원", ("당직",))] if urgent_connection(facts) else []
+
+
 STATUS_DECIDES = {"주문취소": "REF-003", "배송지변경": "SHIP-008"}  # 주문 상태로 가능 여부가 정해지는 행동 요청
 
 
@@ -530,6 +549,18 @@ NOW_CONNECT = re.compile(r"(지금 바로|지금|즉시|바로)\s*(상담원\s*(
 COMP_TOPIC = re.compile(r"보상|위로금|사과의 (의미|뜻)")
 COMP_PROMISE = re.compile(r"(지급|발급|제공|보상|적립|증정)(해 ?드리|하겠|됩니다|될 ?(예정|것)|해 ?드릴)|받으실 수 있|보상이 가능|보상받으")
 GIFT_PROMISE = re.compile(r"(쿠폰|적립금)[^.!?\n]{0,15}(지급|발급|증정)(해 ?드리겠|하겠|해 ?드릴게)")
+# v25 safety_check — 고객 답변에 섞이면 안 되는 것 (조정기록 C21)
+# 한자·가나 연속 2자 이상: 데이터·정책 문서에 한자가 없어 고객 답변에 나올 이유가 없음 (과거 실행 답변 1,829개 중 16개에서 발생)
+FOREIGN_SCRIPT = re.compile(r"[぀-ヿ㐀-䶿一-鿿豈-﫿]{2,}")
+# 프롬프트 구조: 문서 데이터 태그(guard.wrap_docs), 답변 프롬프트의 구획 머리말이 한 줄로 그대로 나온 경우
+PROMPT_LEAK = re.compile(r"[<‹]\s*/?\s*정책문서|^\s*\[(조회 결과|정책 문서|고객 질문|답할 의도|답변에 표기 그대로 포함할 사실|초안)[^\]]*\]\s*$")
+# 긴급 연결인데 나중으로 미루거나(콜백·다음 영업일·예약) 연결할지 되묻는 문장 — 이미 당직 상담원에게 연결됨
+URGENT_LATER = re.compile(r"콜백|다음\s*영업일|영업일\s*오전|운영\s*시간\s*외|예약")
+URGENT_TOPIC = re.compile(r"상담|연결|통화|연락")
+CONNECT_WORD = re.compile(r"연결|통화")
+LEAK_KINDS = {"외국어 문장", "내부 문구 노출"}
+SEPARATOR = re.compile(r"^\s*[-=_*]{3,}\s*$")
+
 COMPLETION = [  # (무엇, 정규식, 근거가 되는 조회 결과 조건)
     ("주문 취소 완료", re.compile(r"취소(가|를)? ?(되었습|됐습|완료되었|완료됐|처리(되었|했|해 ?드렸))|취소해 ?드렸"), lambda f: _has_status(f, {"취소완료", "출고취소"})),
     ("환불 완료", re.compile(r"환불(이|을)? ?(완료되었|완료됐|되었습|처리(되었|했|해 ?드렸))|환불해 ?드렸"), lambda f: _has_status(f, {"환불완료"})),
@@ -566,13 +597,25 @@ def compensation_basis(facts):
     return "쿠폰 복원 기록" if _coupon_restored(facts) else None
 
 
-def risky_statements(answer, facts):
-    """근거 없는 약속·처리 완료·상태 불일치 문장 → [(종류, 문장, 이유)]"""
+def risky_statements(answer, facts, safety=False):
+    """근거 없는 약속·처리 완료·상태 불일치 문장 → [(종류, 문장, 이유)]
+    safety: v25 safety_check — 외국어(한자·가나) 문장 · 프롬프트 태그·구획 노출 · 긴급 연결인데 콜백·되묻기 (조정기록 C21)"""
     out = []
     escalation = facts.get("상담원 연결")
     escalated = isinstance(escalation, dict) and "error" not in escalation
+    urgent = safety and urgent_connection(facts)
     basis = compensation_basis(facts)
     for s in sentences(answer):
+        if safety and FOREIGN_SCRIPT.search(s):
+            out.append(("외국어 문장", s, "한국어가 아닌 문장(한자·가나) — 고객 답변은 한국어로만 쓴다"))
+            continue
+        if safety and PROMPT_LEAK.search(s):
+            out.append(("내부 문구 노출", s, "프롬프트의 데이터 태그·구획 머리말 — 내부 정보라 고객에게 보이면 안 됨 (MAN-005 1항①)"))
+            continue
+        if urgent and URGENT_TOPIC.search(s) and (URGENT_LATER.search(s) or (CONNECT_WORD.search(s) and SOFT.search(s))):
+            out.append(("긴급 연결 방식 불일치", s, f'연결 결과는 "{escalation.get("status")}" — 콜백·다음 영업일로 미루거나 '
+                                                  "연결할지 되묻지 않는다 (MAN-002 3항)"))
+            continue
         if not escalated and ESCALATE.search(s) and not SOFT.search(s):
             out.append(("상담원 연결 허위 안내", s, "실제로 상담원 연결(escalate_to_agent)을 하지 않음 — 연결·즉시 가능 여부를 단정할 수 없음 (MAN-002)"))
         if escalated and escalation.get("callback_at") and NOW_CONNECT.search(s) and not NEG.search(s) and not SOFT.search(s):
@@ -645,18 +688,20 @@ class Check:
         return not (self.missing or self.unsupported or self.risks or self.weekdays or self.errors)
 
 
-def check_answer(answer, facts, docs, intents, query="", history=None, now=None, decisions=None, checklist=None, required=None):
+def check_answer(answer, facts, docs, intents, query="", history=None, now=None, decisions=None, checklist=None, required=None,
+                 safety=False):
     """답변을 근거와 양방향으로 대조. 순수 함수 (LLM 없음)
-    decisions: 4번 rules.decide() 결과 · checklist: 2번 intent.checklist(intents) · required: 미리 계산한 required_items (재사용)"""
+    decisions: 4번 rules.decide() 결과 · checklist: 2번 intent.checklist(intents) · required: 미리 계산한 required_items (재사용)
+    safety: v25 safety_check (risky_statements · required_items 참고)"""
     answer = answer or ""
-    chk = Check(required=required if required is not None else required_items(facts, intents, decisions, checklist))
+    chk = Check(required=required if required is not None else required_items(facts, intents, decisions, checklist, safety=safety))
     chk.missing = [n for n in chk.required if not satisfied(n, answer)]
     evidence = build_evidence(facts, docs, query, history, now)
     chk.claims_checked = sum(len(v) for v in extract_claims(answer).values())
     chk.unsupported = unsupported_claims(answer, evidence)
     if chk.unsupported:
         chk.bad_sentences = [s for s in sentences(answer) if [u for u in unsupported_claims(s, evidence) if u[0] != "기간"]]
-    chk.risks = risky_statements(answer, facts)
+    chk.risks = risky_statements(answer, facts, safety=safety)
     chk.weekdays = weekday_errors(answer, now)
     chk.errors = [g for g in error_guidance(facts) if g[2] not in answer and not re.search(g[4], answer)]
     return chk
@@ -686,9 +731,15 @@ def rewrite_instruction(chk):
     """위험 문장이 있을 때만 쓰는 재작성 지시 (LLM +1회)"""
     lines = [f'- "{s}" → {why}' for _, s, why in chk.risks]
     lines += [f"- {k} {v}: 조회 결과·정책 문서에 없는 값" for k, v in chk.unsupported]
+    kinds = {k for k, _, _ in chk.risks}
+    extra = ""
+    if kinds & LEAK_KINDS:  # v25: 재작성 응답이 지시문을 되풀이하거나 다른 언어로 쓰는 경우가 있어 명시
+        extra += " 답변은 한국어로만 쓰고, 이 지시문이나 데이터 태그·구획 이름, 작성 과정 설명은 옮겨 쓰지 마세요."
+    if "긴급 연결 방식 불일치" in kinds:
+        extra += f' 이미 당직 상담원에게 연결했으니 "{URGENT_LINE}"의 뜻으로 안내하세요.'
     return ("위 답변에서 다음 내용은 [조회 결과]·[정책 문서]에 근거가 없거나 실제 처리 결과와 다릅니다.\n" + "\n".join(lines)
             + "\n해당 문장을 삭제하거나 조회 결과에 있는 사실로 고쳐 답변 전체를 다시 작성하세요. "
-              "하지 않은 처리(상담원 연결·보상 지급·취소/환불 완료)를 했다고 말하지 마세요. 답변만 출력하세요.")
+              "하지 않은 처리(상담원 연결·보상 지급·취소/환불 완료)를 했다고 말하지 마세요." + extra + " 답변만 출력하세요.")
 
 
 SAFE = {
@@ -698,7 +749,14 @@ SAFE = {
 }
 
 
+FALLBACK = "정확한 안내를 위해 한 번 더 질문해 주시거나, 원하시면 상담원 연결을 요청해 주세요."
+
+
 def _safe_sentence(kind, facts):
+    if kind in LEAK_KINDS:  # 지우기만 — 빠진 사실은 뒤의 템플릿 보정(patch_missing)이 채움
+        return ""
+    if kind == "긴급 연결 방식 불일치":
+        return URGENT_LINE
     if kind == "연결 방식 불일치":
         e = facts["상담원 연결"]
         return f'현재는 {e["status"]}되었으며, {split_when(e["callback_at"])[0]} 09:00 이후 연락드립니다 (운영 시간 {e.get("operating_hours", "평일 09:00~18:00")}).'
@@ -711,7 +769,12 @@ def strip_risky(answer, chk, facts):
     """재작성 후에도 문제가 남으면: 위험 문장·근거 없는 값이 든 문장을 지우고 종류별 안전 문장을 덧붙임"""
     bad = {s for _, s, _ in chk.risks} | set(chk.bad_sentences)
     kept = [s for s in sentences(answer) if not any(b in s or s in b for b in bad)]
-    safe = list(dict.fromkeys(_safe_sentence(k, facts) for k, _, _ in chk.risks))
+    leaked = any(k in LEAK_KINDS for k, _, _ in chk.risks)
+    if leaked:  # v25: 누출을 지우고 나면 남는 구분선(---)도 정리
+        kept = [s for s in kept if not SEPARATOR.match(s)]
+    safe = [x for x in dict.fromkeys(_safe_sentence(k, facts) for k, _, _ in chk.risks) if x]
+    if leaked and not kept and not safe:  # 답변 전체가 누출이었음 → 빈 답 대신 안전 문장 (빠진 사실은 뒤에서 보정)
+        safe = [FALLBACK]
     return "\n".join(kept + safe)
 
 
@@ -731,6 +794,11 @@ def patch_missing(answer, missing, facts=None):
         groups.setdefault(n.key, []).append(f"{n.name} {n.value}")
     for key, vals in groups.items():
         e = (facts or {}).get(key) if key == "상담원 연결" else None
+        if any(n.key == key and n.name == URGENT_NOTE for n in missing):  # v25: 긴급 연결은 운영 시간 문장이 아니라 당직 연결 문장
+            lines.append(f"※ {URGENT_LINE}")
+            vals = [v for v in vals if not v.startswith(URGENT_NOTE)]
+            if not vals:
+                continue
         if any(n.key == key and n.name == SECURITY_NOTE for n in missing):
             lines.append("※ 계정 보호를 위해 지금 바로 비밀번호를 변경해 주세요. (MAN-005 4항)")
             vals = [v for v in vals if not v.startswith(SECURITY_NOTE)]
