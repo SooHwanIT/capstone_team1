@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 export HF_HUB_DISABLE_SYMLINKS_WARNING=1
 export PYTHONIOENCODING=utf-8   # Windows 의 Git Bash 에서 실행해도 한글이 깨지지 않게
 
-TUNNEL_HOST="tunnel@117.16.244.167"
+TUNNEL_HOST="${TUNNEL_HOST:-}"   # 계정@서버주소. 비어 있으면 실행할 때 물어봄
 PLACEHOLDER='전달받은API키입력'
 
 step() { printf '\n\033[36m[%s/5] %s\033[0m\n' "$1" "$2"; }
@@ -49,7 +49,10 @@ else
   echo ' - 처음 접속이면 "continue connecting (yes/no)?" 에 yes 입력'
   echo ' - 비밀번호(환경설정 PDF 3-0) 입력. 입력해도 화면에 보이지 않습니다.'
   echo ' - 터널은 백그라운드로 열리고, 이 실행기를 끝내면 함께 닫힙니다.'
-  if ssh -f -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
+  if [ -z "$TUNNEL_HOST" ]; then
+    read -r -p '서버 주소(계정@주소, 환경설정 PDF 3-0): ' TUNNEL_HOST || true
+  fi
+  if [ -n "$TUNNEL_HOST" ] && ssh -f -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
          -L 8000:localhost:8000 "$TUNNEL_HOST"; then
     STARTED_TUNNEL=1
     for _ in $(seq 1 20); do port_open 8000 && break; sleep 0.5; done
